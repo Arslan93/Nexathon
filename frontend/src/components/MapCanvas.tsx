@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { LABELS, type RiskSnapshot } from "../lib/risk";
 import type { RoutingResult } from "../lib/routing";
@@ -44,6 +44,9 @@ type Props = {
   onRiskRoute: (id: string) => void;
 };
 export function MapCanvas(props: Props) {
+  const [basemapState, setBasemapState] = useState<
+    "off" | "loading" | "ready" | "error"
+  >("off");
   const container = useRef<HTMLDivElement>(null),
     map = useRef<L.Map | null>(null),
     latest = useRef(props);
@@ -52,8 +55,7 @@ export function MapCanvas(props: Props) {
     pointLayer = useRef<L.LayerGroup>(null),
     reportLayer = useRef<L.LayerGroup>(null),
     placeLayer = useRef<L.LayerGroup>(null);
-  const tileLayer = useRef<L.TileLayer | null>(null),
-    floodRouteLayer = useRef<L.LayerGroup | null>(null),
+  const floodRouteLayer = useRef<L.LayerGroup | null>(null),
     riskLayer = useRef<L.LayerGroup | null>(null),
     riskRenderer = useRef<L.Renderer | null>(null),
     riskPaths = useRef(new Map<string, L.Polyline>());
@@ -75,21 +77,6 @@ export function MapCanvas(props: Props) {
     riskLayer.current = L.layerGroup().addTo(m);
     m.attributionControl.addAttribution(
       'Roads © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>',
-    );
-    const tiles = L.tileLayer(
-      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-      {
-        maxZoom: 19,
-        attribution:
-          '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      },
-    );
-    tileLayer.current = tiles;
-    if (latest.current.onlineTiles) tiles.addTo(m);
-    tiles.on("tileerror", () =>
-      latest.current.onError(
-        "Some map tiles are unavailable. Check your internet connection.",
-      ),
     );
     routeLayer.current = L.layerGroup().addTo(m);
     pointLayer.current = L.layerGroup().addTo(m);
@@ -219,11 +206,69 @@ export function MapCanvas(props: Props) {
     };
   }, []);
   useEffect(() => {
-    const m = map.current,
-      tiles = tileLayer.current;
-    if (!m || !tiles) return;
-    if (props.onlineTiles) tiles.addTo(m);
-    else tiles.remove();
+    const m = map.current;
+    if (!m || !props.onlineTiles) {
+      setBasemapState("off");
+      return;
+    }
+    let cancelled = false;
+    let layer: L.MaplibreGL | null = null;
+    let timeout: number | undefined;
+    const attribution =
+      '<a href="https://openfreemap.org/">OpenFreeMap</a> · ' +
+      '<a href="https://www.openmaptiles.org/">© OpenMapTiles</a> · ' +
+      'Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+    setBasemapState("loading");
+    void Promise.all([
+      import("@maplibre/maplibre-gl-leaflet"),
+      import("maplibre-gl"),
+      import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"),
+    ])
+      .then(([{ maplibreGL }, { setWorkerUrl }, worker]) => {
+        if (cancelled) return;
+        setWorkerUrl(worker.default);
+        layer = maplibreGL({
+          style: "https://tiles.openfreemap.org/styles/liberty",
+          attributionControl: false,
+        }).addTo(m);
+        m.attributionControl.addAttribution(attribution);
+        const vectorMap = layer.getMaplibreMap();
+        let loaded = false;
+        vectorMap.on("load", () => {
+          if (cancelled) return;
+          loaded = true;
+          window.clearTimeout(timeout);
+          setBasemapState("ready");
+        });
+        vectorMap.on("error", () => {
+          if (cancelled || loaded) return;
+          window.clearTimeout(timeout);
+          setBasemapState("error");
+          latest.current.onError(
+            "The online basemap could not load. Check your connection.",
+          );
+        });
+        timeout = window.setTimeout(() => {
+          if (cancelled || loaded) return;
+          setBasemapState("error");
+          latest.current.onError(
+            "The online basemap is taking too long. Check your connection.",
+          );
+        }, 12000);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setBasemapState("error");
+        latest.current.onError("The online basemap could not start.");
+      });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeout);
+      if (layer) {
+        layer.remove();
+        m.attributionControl.removeAttribution(attribution);
+      }
+    };
   }, [props.onlineTiles]);
   useEffect(() => {
     const layer = riskLayer.current;
@@ -470,11 +515,20 @@ export function MapCanvas(props: Props) {
     };
   }, [props.radar]);
   return (
-    <div
-      className={`map-canvas ${props.picking ? "picking" : ""} ${props.riskMode && !props.onlineTiles ? "offline-road-map" : ""}`}
-      ref={container}
-      role="region"
-      aria-label="Interactive area map"
-    />
+    <>
+      <div
+        className={`map-canvas ${props.picking ? "picking" : ""} ${props.riskMode && !props.onlineTiles ? "offline-road-map" : ""}`}
+        ref={container}
+        role="region"
+        aria-label="Interactive area map"
+      />
+      {basemapState === "loading" || basemapState === "error" ? (
+        <div className="basemap-status" role="status">
+          {basemapState === "loading"
+            ? "Loading online map…"
+            : "Online map unavailable. Check your connection."}
+        </div>
+      ) : null}
+    </>
   );
 }

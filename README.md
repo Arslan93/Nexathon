@@ -20,7 +20,7 @@ npm run build
 npm start
 ```
 
-Open **http://localhost:3000**. Keep the terminal open while using the app; press Ctrl+C to stop it. The first setup needs internet to download Node and Python packages. After that, the bundled flood scenario and graph routing work offline. The optional street basemap and the separate Live map need internet.
+Open **http://localhost:3000**. Keep the terminal open while using the app; press Ctrl+C to stop it. The first setup needs internet to download Node and Python packages. After that, the bundled flood scenario and graph routing work offline. The optional OpenFreeMap street basemap and the separate Live map need internet.
 
 If `git clone` asks you to sign in, use an account with access to the repository. For Windows, install Python with its launcher and make sure `node`, `npm` and `py` are on PATH. The `npm run setup` command creates `.venv` locally; it is not copied from this computer.
 
@@ -37,7 +37,7 @@ Open **http://localhost:3000**. Keep the terminal running; Ctrl+C stops both ser
 
 Upgrading from Phase 02: run `npm run setup` again to install NetworkX, then restart `npm start`.
 
-First setup downloads pinned Python packages and needs internet. The ZIP includes the compiled frontend, fonts, road geometry and Leaflet runtime; no frontend build or API key is needed. After setup, the default scenario and graph routing work without internet. **Online street basemap** is optional under Map layers. Live weather, search, OSRM routing and radar need internet and available providers.
+First setup downloads pinned Python packages and needs internet. The ZIP includes the compiled frontend, fonts, road geometry, Leaflet and MapLibre runtimes; no frontend build or API key is needed. After setup, the default scenario and graph routing work without internet. **Online street basemap** uses OpenFreeMap vector tiles and is optional under Map layers. Live weather, search, OSRM routing and radar need internet and available providers.
 
 Ports 3000 (web gateway) and 8000 (risk service) must be free. To change them on macOS/Linux:
 
@@ -112,4 +112,4 @@ Both servers bind to localhost. NetworkX risk-aware routing is implemented for t
 - [Design system](docs/DESIGN_SYSTEM.md)
 - Original PRD: `output/pdf/JalRakshak_Product_Requirements_Document.pdf`
 
-Sources: [OpenStreetMap](https://www.openstreetmap.org/copyright), [Open-Meteo](https://open-meteo.com/en/docs), [OSRM](https://project-osrm.org/docs/v5.24.0/api/), [Photon](https://github.com/komoot/photon), [RainViewer](https://www.rainviewer.com/api/weather-maps-api.html).
+Sources: [OpenStreetMap](https://www.openstreetmap.org/copyright), [OpenFreeMap](https://openfreemap.org/), [Open-Meteo](https://open-meteo.com/en/docs), [OSRM](https://project-osrm.org/docs/v5.24.0/api/), [Photon](https://github.com/komoot/photon), [RainViewer](https://www.rainviewer.com/api/weather-maps-api.html).

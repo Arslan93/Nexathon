@@ -217,6 +217,21 @@
 .map-canvas.picking {
   cursor: crosshair;
 }
+.basemap-status {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  z-index: 500;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: 12px;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 0.15);
+  pointer-events: none;
+}
 .leaflet-container {
   font-family: var(--font-ui);
   background: var(--map-empty);
