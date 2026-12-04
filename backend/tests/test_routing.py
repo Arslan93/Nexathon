@@ -165,3 +165,21 @@ def test_route_api_validation_and_offline_execution(tmp_path):
             assert client.post('/api/routes',json={**payload,'horizon':15}).status_code==422
             assert client.post('/api/routes',json={**payload,'start':{'lat':999,'lng':0}}).status_code==422
             assert client.patch('/api/segments/invalid/status',json={'status':'closed','revision':payload['revision']}).status_code==404
+
+
+def test_nepal_pilot_has_real_geometry_and_separate_scenario_routes(tmp_path):
+    with TestClient(create_app(database=tmp_path/'risk.sqlite3')) as client:
+        indore=client.get('/api/segments').json()
+        nepal=client.get('/api/segments?area=nepal').json()
+        assert indore['area']['id']=='indore-vijay-nagar'
+        assert nepal['area']['id']=='nepal-kathmandu'
+        assert nepal['summary']['total']==len(nepal['features'])>500
+        assert nepal['area']['source'].startswith('https://api.openstreetmap.org/')
+        example=client.get('/api/routing-config?area=nepal').json()['examples'][0]
+        request={key:{axis:example[key][axis] for axis in ('lat','lng')} for key in ('start','end')}
+        for horizon in (0,90):
+            snap=client.get(f'/api/segments?area=nepal&horizon={horizon}').json()
+            route=client.post('/api/routes',json={**request,'area':'nepal','horizon':horizon,'revision':snap['revision']}).json()
+            assert route['status']=='ok' and route['routes'][0]['distanceM']>100
+            assert all(seg in {f['id'] for f in snap['features']} for seg in route['routes'][0]['segmentIds'])
+        assert client.post('/api/routes',json={**request,'area':'indore','revision':nepal['revision']}).status_code==409

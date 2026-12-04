@@ -2,6 +2,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Mode = Literal["demo", "live"]
+AreaId = Literal["indore", "nepal"]
 RiskLevel = Literal["low", "moderate", "high", "severe", "unknown"]
 
 
@@ -104,6 +105,7 @@ class RouteRequest(BaseModel):
     end: RoutePoint
     horizon: Literal[0, 30, 60, 90] = 0
     mode: Mode = "demo"
+    area: AreaId = "indore"
     revision: str = Field(min_length=1, max_length=80)
 
 

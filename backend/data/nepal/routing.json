@@ -1,0 +1,26 @@
+{
+  "version": "risk-routing-v1",
+  "penalties": {
+    "low": 1,
+    "moderate": 3,
+    "high": 10
+  },
+  "maxSnapM": 60,
+  "examples": [
+    {
+      "id": "kathmandu-pilot",
+      "name": "Kathmandu pilot route",
+      "description": "Follow real mapped streets across the Kathmandu pilot. All risk inputs are simulated.",
+      "start": {
+        "lat": 27.7059296,
+        "lng": 85.3137475,
+        "name": "Northern pilot start"
+      },
+      "end": {
+        "lat": 27.7022335,
+        "lng": 85.313285,
+        "name": "Southern pilot destination"
+      }
+    }
+  ]
+}

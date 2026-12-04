@@ -9,6 +9,7 @@ frontend/node_modules/
 __pycache__/
 .pytest_cache/
 backend/data/indore-osm-source.xml
+backend/data/nepal/nepal-osm-source.xml
 output/JalRakshak_Prototype.zip
 output/JalRakshak_Real_Data.zip
 output/JalRakshak_Phase01.zip

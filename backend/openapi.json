@@ -10,12 +10,38 @@
       "get": {
         "summary": "Health",
         "operationId": "health_api_health_get",
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "indore",
+                "nepal"
+              ],
+              "type": "string",
+              "default": "indore",
+              "title": "Area"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
@@ -26,12 +52,38 @@
       "get": {
         "summary": "Routing Config",
         "operationId": "routing_config_api_routing_config_get",
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "indore",
+                "nepal"
+              ],
+              "type": "string",
+              "default": "indore",
+              "title": "Area"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
@@ -88,6 +140,20 @@
             "schema": {
               "type": "string",
               "title": "Segment Id"
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "indore",
+                "nepal"
+              ],
+              "type": "string",
+              "default": "indore",
+              "title": "Area"
             }
           }
         ],
@@ -151,6 +217,20 @@
               "default": "demo",
               "title": "Mode"
             }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "indore",
+                "nepal"
+              ],
+              "type": "string",
+              "default": "indore",
+              "title": "Area"
+            }
           }
         ],
         "responses": {
@@ -213,6 +293,20 @@
               "type": "string",
               "default": "demo",
               "title": "Mode"
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "indore",
+                "nepal"
+              ],
+              "type": "string",
+              "default": "indore",
+              "title": "Area"
             }
           }
         ],
@@ -766,6 +860,15 @@
             ],
             "title": "Mode",
             "default": "demo"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "indore",
+              "nepal"
+            ],
+            "title": "Area",
+            "default": "indore"
           },
           "revision": {
             "type": "string",

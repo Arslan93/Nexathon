@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import { LABELS, type RiskSnapshot } from "../lib/risk";
+import nepalContext from "../data/nepal-context.json";
+import { LABELS, type RiskSnapshot, type StudyArea } from "../lib/risk";
 import type { RoutingResult } from "../lib/routing";
 import {
   INITIAL,
@@ -36,6 +37,7 @@ type Props = {
   picking: boolean;
   risk: RiskSnapshot | null;
   riskMode: boolean;
+  studyArea: StudyArea;
   onlineTiles: boolean;
   selectedRoad: string | null;
   onRoad: (id: string) => void;
@@ -55,6 +57,7 @@ export function MapCanvas(props: Props) {
   const tileLayer = useRef<L.TileLayer | null>(null),
     floodRouteLayer = useRef<L.LayerGroup | null>(null),
     riskLayer = useRef<L.LayerGroup | null>(null),
+    contextLayer = useRef<L.LayerGroup | null>(null),
     riskRenderer = useRef<L.Renderer | null>(null),
     riskPaths = useRef(new Map<string, L.Polyline>());
   useEffect(() => {
@@ -68,11 +71,13 @@ export function MapCanvas(props: Props) {
     }).setView([INITIAL.lat, INITIAL.lng], 13);
     map.current = m;
     m.createPane("radar").style.zIndex = "350";
+    m.createPane("context").style.zIndex = "390";
     m.createPane("risk").style.zIndex = "410";
     m.createPane("flood-route").style.zIndex = "430";
     floodRouteLayer.current = L.layerGroup().addTo(m);
     riskRenderer.current = L.canvas({ pane: "risk", padding: 0.5 });
     riskLayer.current = L.layerGroup().addTo(m);
+    contextLayer.current = L.layerGroup().addTo(m);
     m.attributionControl.addAttribution(
       'Roads © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>',
     );
@@ -204,7 +209,7 @@ export function MapCanvas(props: Props) {
                 : parseFloat(css.getPropertyValue("--right-offset")) + 62,
               mobile ? sheetHeight + 165 : 164,
             ),
-            maxZoom: 16,
+            maxZoom: mobile ? 16 : 17,
             animate: false,
           },
         );
@@ -225,6 +230,25 @@ export function MapCanvas(props: Props) {
     if (props.onlineTiles) tiles.addTo(m);
     else tiles.remove();
   }, [props.onlineTiles]);
+  useEffect(() => {
+    const layer = contextLayer.current;
+    if (!layer) return;
+    layer.clearLayers();
+    if (!props.riskMode || props.studyArea !== "nepal") return;
+    for (const river of nepalContext.features) {
+      const coordinates = river.geometry.coordinates.map(
+        ([lng, lat]) => [lat, lng] as L.LatLngTuple,
+      );
+      L.polyline(coordinates, { pane: "context", color: "#32c8ef", weight: 9, opacity: 0.16, interactive: false }).addTo(layer);
+      L.polyline(coordinates, { pane: "context", color: "#73dff4", weight: 2.5, opacity: 0.8, interactive: false }).addTo(layer);
+      const middle = coordinates[Math.floor(coordinates.length / 2)];
+      L.marker(middle, {
+        pane: "context",
+        interactive: false,
+        icon: L.divIcon({ className: "river-label", html: "Tukucha Khola · OSM", iconSize: [150, 20] }),
+      }).addTo(layer);
+    }
+  }, [props.riskMode, props.studyArea]);
   useEffect(() => {
     const layer = riskLayer.current;
     if (!layer) return;

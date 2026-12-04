@@ -1,5 +1,6 @@
 """Convert the bounded OSM extract into reproducible street segments and DEMO inputs."""
 import hashlib
+import argparse
 import json
 import math
 from collections import Counter
@@ -8,11 +9,22 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "backend/data"
-source = DATA / "indore-roads-source.osm"
-raw = DATA / "indore-osm-source.xml" if (DATA / "indore-osm-source.xml").exists() else source
+parser = argparse.ArgumentParser()
+parser.add_argument("--area", choices=("indore", "nepal"), default="indore")
+selected = parser.parse_args().area
+AREAS = {
+    "indore": dict(folder="", prefix="indore", bounds=[75.887, 22.743, 75.910, 22.763],
+                   id="indore-vijay-nagar", name="Vijay Nagar, Indore", center={"lat": 22.753, "lng": 75.8985}),
+    "nepal": dict(folder="nepal", prefix="nepal", bounds=[85.310, 27.693, 85.325, 27.706],
+                  id="nepal-kathmandu", name="Kathmandu Valley, Nepal", center={"lat": 27.6995, "lng": 85.3175}),
+}
+area_config = AREAS[selected]
+DATA = ROOT / "backend/data" / area_config["folder"]
+source = DATA / f'{area_config["prefix"]}-roads-source.osm'
+raw_source = DATA / f'{area_config["prefix"]}-osm-source.xml'
+raw = raw_source if raw_source.exists() else source
 tree = ET.parse(raw).getroot()
-bounds = [75.887, 22.743, 75.910, 22.763]
+bounds = area_config["bounds"]
 nodes = {n.attrib["id"]: [float(n.attrib["lon"]), float(n.attrib["lat"])] for n in tree.findall("node")}
 ways = []
 allowed = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "service", "primary_link", "secondary_link", "tertiary_link"}
@@ -22,6 +34,13 @@ for way in tree.findall("way"):
     if tags.get("highway") in allowed and tags.get("area") != "yes" and tags.get("access") != "private" and all(n in nodes for n in refs):
         ways.append((way.attrib["id"], refs, tags))
 ways.sort(key=lambda w: int(w[0]))
+waterways = []
+if selected == "nepal":
+    for way in tree.findall("way"):
+        tags = {t.attrib["k"]: t.attrib["v"] for t in way.findall("tag")}
+        refs = [n.attrib["ref"] for n in way.findall("nd")]
+        if tags.get("waterway") == "river" and len(refs) >= 2 and all(n in nodes for n in refs):
+            waterways.append((way.attrib["id"], refs, tags))
 usage = Counter(n for _, refs, _ in ways for n in set(refs))
 
 
@@ -59,22 +78,22 @@ for way_id, refs, tags in ways:
 # Preserve only public road geometry and relevant tags, excluding unrelated POIs/user metadata.
 if raw != source:
     trimmed = ET.Element("osm", version="0.6", copyright="OpenStreetMap contributors", license="https://opendatacommons.org/licenses/odbl/1-0/")
-    for ref in sorted({n for _, refs, _ in ways for n in refs}, key=int):
+    for ref in sorted({n for _, refs, _ in ways + waterways for n in refs}, key=int):
         ET.SubElement(trimmed, "node", id=ref, lon=str(nodes[ref][0]), lat=str(nodes[ref][1]))
-    for way_id, refs, tags in ways:
+    for way_id, refs, tags in ways + waterways:
         way = ET.SubElement(trimmed, "way", id=way_id)
         for ref in refs:
             ET.SubElement(way, "nd", ref=ref)
-        for key in ("highway", "name", "name:en", "area", "access", "oneway", "junction", "vehicle", "motor_vehicle", "motorcar", "service", "oneway:conditional", "access:conditional", "motor_vehicle:conditional", "motorcar:conditional"):
+        for key in ("highway", "waterway", "name", "name:en", "area", "access", "oneway", "junction", "vehicle", "motor_vehicle", "motorcar", "service", "oneway:conditional", "access:conditional", "motor_vehicle:conditional", "motorcar:conditional"):
             if key in tags:
                 ET.SubElement(way, "tag", k=key, v=tags[key])
     ET.ElementTree(trimmed).write(source, encoding="utf-8", xml_declaration=True)
 
 existing = DATA / "roads.geojson"
 extracted = json.loads(existing.read_text())["area"]["extractedAt"] if existing.exists() else datetime.now(timezone.utc).isoformat()
-area = dict(id="indore-vijay-nagar", name="Vijay Nagar, Indore", bounds=bounds,
-            center={"lat": 22.753, "lng": 75.8985},
-            source="https://api.openstreetmap.org/api/0.6/map?bbox=75.887,22.743,75.910,22.763",
+area = dict(id=area_config["id"], name=area_config["name"], bounds=bounds,
+            center=area_config["center"],
+            source="https://api.openstreetmap.org/api/0.6/map?bbox=" + ",".join(str(x) for x in bounds),
             licence="https://opendatacommons.org/licenses/odbl/1-0/", extractedAt=extracted)
 roads = dict(type="FeatureCollection", area=area, features=features)
 existing.write_text(json.dumps(roads, ensure_ascii=False, separators=(",", ":")) + "\n")
@@ -103,4 +122,13 @@ scenario = dict(id="monsoon-buildup-v1", label="Monsoon buildup · illustrative 
                 notice="All risk factors and timestamps are simulated. Geometry alone is actual OpenStreetMap data. This does not describe a historical or current flood.",
                 profiles=profiles, assignments=assignments)
 (DATA / "scenario-inputs.json").write_text(json.dumps(scenario, indent=2) + "\n")
+if selected == "nepal":
+    context = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [nodes[n] for n in refs]},
+         "properties": {"name": tags.get("name:en") or tags.get("name") or "Mapped river", "osmWayId": way_id}}
+        for way_id, refs, tags in waterways
+    ]}
+    output = ROOT / "frontend/src/data/nepal-context.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(context, ensure_ascii=False, separators=(",", ":")) + "\n")
 print(json.dumps({"segments": len(features), "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "profiles": dict(Counter(assignments.values()))}, indent=2))

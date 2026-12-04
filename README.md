@@ -4,7 +4,7 @@ The application uses the project owner's supplied JalRakshak Flood Intelligence 
 
 A responsive road-risk map with a working FastAPI backend, SQLite snapshot cache and **Now / +30 / +60 / +90 minute** controls. Click an actual OpenStreetMap road to inspect its backend-computed score, contributing factors and forecast trend.
 
-**Real roads; simulated flood-risk inputs.** The default scenario covers 2,364 road segments in Vijay Nagar, Indore. Rainfall, elevation exposure, drainage, flood history and citizen signals are illustrative fixtures, not field measurements. The backend now computes risk-aware scenario routes that exclude severe, closed and unknown roads. This build does not provide validated live flood predictions, official closures or guaranteed safe evacuation routes. The separate **Live map** retains real weather, search and ordinary driving routes.
+**Real roads; simulated flood-risk inputs.** The opening Nepal pilot covers 634 road segments in central Kathmandu Valley, with a mapped OSM river for context. Switch to the Vijay Nagar, Indore pilot for another 2,364 segments and a forecast-detour example. These are bounded pilots, not full-country flood coverage. Rainfall, elevation exposure, drainage, flood history and citizen signals are illustrative fixtures, not field measurements. The backend computes risk-aware scenario routes that exclude severe, closed and unknown roads. This build does not provide validated live flood predictions, official closures or guaranteed safe evacuation routes. The separate **Live map** retains real weather, search and ordinary driving routes.
 
 ## After cloning on another computer
 
@@ -49,17 +49,17 @@ In PowerShell, set `$env:PORT=3002` and `$env:RISK_PORT=8002`, then run `npm sta
 
 ## Try Phase 03
 
-1. Open **How to use**, then **Fit study area**.
+1. Start in **Nepal / Kathmandu Valley** and select **Explore +90 min** on the map story card. Switch to **India / Vijay Nagar** with the area selector for a second pilot.
 2. Compare **Now**, **+30**, **+60** and **+90**. The backend supplies new classifications and counts for each horizon.
 3. Click a coloured road, or search its name in **Inspect a road**. On phones, open **Roads** for the list.
 4. Inspect five factor contributions and the road's four-point trend. The score is an index, not a flood probability.
-5. Select **Unknown** in the area counts. Missing drainage keeps 51 segments unassessed; it never becomes zero risk.
+5. Select **Unknown** in the area counts. Missing drainage keeps 14 Nepal segments and 51 Indore segments unassessed; it never becomes zero risk.
 6. Open **System status** for FastAPI, SQLite and seed status. **Demo controls** explains the scenario and later features.
-7. Click **Find a safer route**, then **Try forecast detour**. Compare Now and +90: the backend returns a different path and explains excluded roads.
+7. Click **Find a safer route**, then **Try Kathmandu pilot route**. The backend excludes severe, closed and unknown roads. Switch to Indore and try **Forecast detour** to show a changed path between Now and +90.
 8. Use **Simulate closure on this route** to persist a scenario closure and recalculate. **Remove closure** restores unverified status. Click any road for start/destination and closure actions.
 9. Switch to **Live map** for worldwide geography and the existing weather/route tools. Synthetic risk disappears.
 
-The scenario uses a fictional 15 July 2026 timeline beginning at 09:00 IST, not an actual historical event. Theme preference persists in the browser. Mobile panels expand/collapse using the handle or navigation controls. Reduced-motion preferences are respected.
+Both pilots use a fictional 15 July 2026 timeline beginning at 09:00 IST, not an actual historical event. The Nepal pilot is a small central Kathmandu area, not all of Nepal. Theme preference persists in the browser. Mobile panels expand/collapse using the handle or navigation controls. Reduced-motion preferences are respected.
 
 ## Develop from source
 
@@ -85,7 +85,7 @@ python3 scripts/package_phase03.py
 
 The Node gateway serves the UI and proxies `/api/segments` to FastAPI. All weighting, normalization, classification and missing-data decisions live in `backend/engine.py`. `backend/data/model.json` holds configuration. Restart after changing model/seed files; a content-derived revision invalidates the cache. Swagger documentation: **http://127.0.0.1:8000/docs**.
 
-`.local/risk.sqlite3` stores the reproducible snapshot cache and persistent simulated closures. Existing observations remain in `.local/live-state.json`; scenario risk never consumes them. Neither local data nor the machine-specific `.venv` is distributed. Optional settings: `JAL_RISK_DB`, `JAL_DATA_DIR`, `RISK_API_URL`, `RISK_PORT`, `PORT`, and existing `OSRM_URL`, `WEATHER_URL`, `PHOTON_URL`.
+`.local/risk.sqlite3` and `.local/risk-nepal.sqlite3` store separate reproducible snapshot caches and persistent simulated closures. Existing observations remain in `.local/live-state.json`; scenario risk never consumes them. Neither local data nor the machine-specific `.venv` is distributed. Optional settings: `JAL_RISK_DB`, `JAL_DATA_DIR`, `RISK_API_URL`, `RISK_PORT`, `PORT`, and existing `OSRM_URL`, `WEATHER_URL`, `PHOTON_URL`.
 
 ## Live data and limits
 

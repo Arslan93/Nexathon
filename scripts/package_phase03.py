@@ -26,7 +26,7 @@ folders = [
     "docs", "node_modules/leaflet/dist",
 ]
 excluded_parts = {"__pycache__", ".pytest_cache", ".local", ".venv"}
-excluded_names = {".DS_Store", "indore-osm-source.xml"}
+excluded_names = {".DS_Store", "indore-osm-source.xml", "nepal-osm-source.xml"}
 selected = {root / name for name in files}
 for folder in folders:
     selected.update(
@@ -46,5 +46,5 @@ with ZipFile(target) as archive:
     names = archive.namelist()
     assert len(names) == len(set(names))
     assert not any(part in name for name in names for part in
-                   ("/.local/", "/.venv/", "/frontend/node_modules/", "indore-osm-source.xml", "__pycache__"))
+                   ("/.local/", "/.venv/", "/frontend/node_modules/", "indore-osm-source.xml", "nepal-osm-source.xml", "__pycache__"))
 print(f"Created {target} ({target.stat().st_size:,} bytes, {len(selected)} files)")

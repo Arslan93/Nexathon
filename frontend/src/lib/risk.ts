@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
 export type Horizon = 0 | 30 | 60 | 90;
+export type StudyArea = "nepal" | "indore";
 export type RiskLevel = "low" | "moderate" | "high" | "severe" | "unknown";
 export type RiskFeature = GeoJSON.Feature<
   GeoJSON.LineString,
@@ -101,6 +102,10 @@ export const RANGES: Record<RiskLevel, string> = {
 };
 export const AREA = { lat: 22.753, lng: 75.8985, name: "Vijay Nagar, Indore" };
 export const AREA_BOUNDS = [75.887, 22.743, 75.91, 22.763];
+export const STUDY_AREAS: Record<StudyArea, { name: string; shortName: string; id: string; bounds: number[] }> = {
+  nepal: { name: "Kathmandu Valley, Nepal", shortName: "Nepal", id: "nepal-kathmandu", bounds: [85.310, 27.693, 85.325, 27.706] },
+  indore: { name: "Vijay Nagar, Indore", shortName: "Indore", id: "indore-vijay-nagar", bounds: AREA_BOUNDS },
+};
 export function scenarioTime(iso: string | null) {
   return iso
     ? new Intl.DateTimeFormat("en-GB", {
@@ -110,11 +115,12 @@ export function scenarioTime(iso: string | null) {
       }).format(new Date(iso))
     : "—";
 }
-export function assertSnapshot(snapshot: RiskSnapshot, horizon: Horizon) {
+export function assertSnapshot(snapshot: RiskSnapshot, horizon: Horizon, area: StudyArea = "indore") {
   if (
     snapshot.horizonMinutes !== horizon ||
     snapshot.mode !== "demo" ||
-    snapshot.syntheticInputs !== true
+    snapshot.syntheticInputs !== true ||
+    snapshot.area?.id !== STUDY_AREAS[area].id
   )
     throw new Error(
       "The backend returned a different forecast. Retry to synchronize the map.",
@@ -126,6 +132,7 @@ export function useRiskData(
   horizon: Horizon,
   selectedId: string | null,
   refresh: number,
+  area: StudyArea = "indore",
 ) {
   const [snapshot, setSnapshot] = useState<RiskSnapshot | null>(null),
     [error, setError] = useState(""),
@@ -138,12 +145,12 @@ export function useRiskData(
     setSnapshot(null);
     setError("");
     if (!enabled) return () => controller.abort();
-    api<RiskSnapshot>(`/segments?horizon=${horizon}&mode=demo`, {
+    api<RiskSnapshot>(`/segments?horizon=${horizon}&mode=demo&area=${area}`, {
       signal: controller.signal,
     })
       .then((data) => {
         if (!controller.signal.aborted) {
-          setSnapshot(assertSnapshot(data, horizon));
+          setSnapshot(assertSnapshot(data, horizon, area));
           setLoadedRefresh(refresh);
         }
       })
@@ -151,7 +158,7 @@ export function useRiskData(
         if (!controller.signal.aborted)
           setError(e.message || "Road-risk data could not be loaded.");
       });
-    api<RiskHealth>("/risk/health", { signal: controller.signal })
+    api<RiskHealth>(`/risk/health?area=${area}`, { signal: controller.signal })
       .then((data) => {
         if (!controller.signal.aborted) setHealth(data);
       })
@@ -159,9 +166,9 @@ export function useRiskData(
         if (!controller.signal.aborted) setHealth(null);
       });
     return () => controller.abort();
-  }, [enabled, horizon, refresh]);
+  }, [enabled, horizon, refresh, area]);
   const current =
-    enabled && snapshot?.horizonMinutes === horizon && loadedRefresh === refresh
+    enabled && snapshot?.horizonMinutes === horizon && snapshot.area.id === STUDY_AREAS[area].id && loadedRefresh === refresh
       ? snapshot
       : null;
   useEffect(() => {
@@ -170,7 +177,7 @@ export function useRiskData(
     setDetailError("");
     if (!current || !selectedId) return () => controller.abort();
     api<RiskDetail>(
-      `/segments/${encodeURIComponent(selectedId)}?horizon=${horizon}&mode=demo`,
+      `/segments/${encodeURIComponent(selectedId)}?horizon=${horizon}&mode=demo&area=${area}`,
       { signal: controller.signal },
     )
       .then((data) => {
@@ -192,7 +199,7 @@ export function useRiskData(
           setDetailError(e.message || "Road details are unavailable.");
       });
     return () => controller.abort();
-  }, [current, selectedId, horizon]);
+  }, [current, selectedId, horizon, area]);
   const currentDetail =
     detail &&
     current &&

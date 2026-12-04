@@ -75,12 +75,13 @@ export type Health = {
   sources: Record<string, string>;
 };
 export const INITIAL: Point = {
-  lat: 22.7533,
-  lng: 75.8937,
-  name: "Indore, India",
+  lat: 27.6995,
+  lng: 85.3175,
+  name: "Kathmandu, Nepal",
 };
 export const CITIES = [
   INITIAL,
+  { lat: 22.7533, lng: 75.8937, name: "Indore, India" },
   { lat: 25.2048, lng: 55.2708, name: "Dubai, UAE" },
 ];
 export const DISCLAIMER =

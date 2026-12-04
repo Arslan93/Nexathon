@@ -30,8 +30,18 @@ describe("forecast response isolation", () => {
       horizonMinutes: 60,
       mode: "demo",
       syntheticInputs: true,
+      area: { id: "indore-vijay-nagar" },
     } as RiskSnapshot;
     expect(assertSnapshot(data, 60)).toBe(data);
+  });
+  it("rejects a response from another pilot area", () => {
+    const data = {
+      horizonMinutes: 60,
+      mode: "demo",
+      syntheticInputs: true,
+      area: { id: "indore-vijay-nagar" },
+    } as RiskSnapshot;
+    expect(() => assertSnapshot(data, 60, "nepal")).toThrow(/different forecast/);
   });
   it("uses the scenario timestamp and preserves unknown time", () => {
     expect(scenarioTime("2026-07-15T10:30:00+05:30")).toBe("10:30");

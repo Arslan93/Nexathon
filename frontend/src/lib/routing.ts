@@ -128,6 +128,7 @@ export function useRiskRouting(
     setResponse(null);
     setFailure(null);
     const body = { ...JSON.parse(key), mode: "demo" };
+    body.area = snapshot.area.id === "nepal-kathmandu" ? "nepal" : "indore";
     api<RoutingResult>("/risk/routes", {
       method: "POST",
       body,

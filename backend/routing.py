@@ -176,7 +176,7 @@ class Router:
         for label in ("start", "end"):
             point = request[label]
             if not self.bounds[0] <= point["lng"] <= self.bounds[2] or not self.bounds[1] <= point["lat"] <= self.bounds[3]:
-                return {**result, "reasonCode": "outside_coverage", "reason": f"The {label} is outside the bundled Vijay Nagar routing area. Choose both endpoints inside the study area."}
+                return {**result, "reasonCode": "outside_coverage", "reason": f"The {label} is outside the bundled {snapshot['area'].get('name', 'study area')} routing area. Choose both endpoints inside the study area."}
             snap = self.snap([point["lng"], point["lat"]], properties)
             if snap is None or snap["distance"] > self.config["maxSnapM"]:
                 return {**result, "reasonCode": "too_far_from_road", "reason": f"The {label} is not within {self.config['maxSnapM']} metres of a routable road. Select a mapped road."}

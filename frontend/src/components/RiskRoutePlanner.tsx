@@ -73,7 +73,7 @@ export function RiskRoutePlanner({
               : "Choose endpoints or try the example"}
       </p>
       <p className="body-copy">
-        Within Vijay Nagar. Real roads, simulated risk and closures.
+        Within {snapshot?.area.name || "the selected study area"}. Real roads, simulated risk and closures.
       </p>
       <details className="route-setup" open={!result}>
         <summary>

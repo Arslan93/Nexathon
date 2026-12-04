@@ -46,9 +46,10 @@ import {
   RiskTimeline,
   RoadInspector,
 } from "./components/RiskWorkspace";
-import { useRiskData, AREA_BOUNDS, type Horizon } from "./lib/risk";
+import { useRiskData, STUDY_AREAS, type StudyArea, type Horizon } from "./lib/risk";
 import { useRiskRouting, type RoutingConfig } from "./lib/routing";
 import { RiskRoutePlanner } from "./components/RiskRoutePlanner";
+import nepalOutline from "./data/nepal-outline.json";
 import "./styles/risk.css";
 import "./styles/routing.css";
 
@@ -63,6 +64,11 @@ type Panel =
   | "road"
   | "risk-route";
 type Theme = "dark" | "light" | "system";
+const nepalOutlinePath = nepalOutline.coordinates
+  .map(([lng, lat], index) => `${index ? "L" : "M"}${(14 + (lng - 80.088425) / 8.086379 * 272).toFixed(1)},${(11 + (30.422717 - lat) / 4.024819 * 107).toFixed(1)}`)
+  .join(" ") + " Z";
+const pilotX = 14 + (85.3175 - 80.088425) / 8.086379 * 272;
+const pilotY = 11 + (30.422717 - 27.6995) / 4.024819 * 107;
 const message = (error: unknown) =>
   error instanceof Error ? error.message : "Please try again.";
 function SheetHandle({
@@ -105,13 +111,14 @@ function SheetHandle({
   );
 }
 export function App() {
-  const [riskMode, setRiskMode] = useState(true),
+  const [selectedArea, setSelectedArea] = useState<StudyArea>("nepal"),
+    [riskMode, setRiskMode] = useState(true),
     [horizon, setHorizon] = useState<Horizon>(0),
     [selectedRoad, setSelectedRoad] = useState<string | null>(null),
     [riskRefresh, setRiskRefresh] = useState(0),
     [areaFit, setAreaFit] = useState(0),
     [onlineTiles, setOnlineTiles] = useState(false);
-  const risk = useRiskData(riskMode, horizon, selectedRoad, riskRefresh),
+  const risk = useRiskData(riskMode, horizon, selectedRoad, riskRefresh, selectedArea),
     riskFitted = useRef(false);
   const [riskStart, setRiskStart] = useState<Point | null>(null),
     [riskEnd, setRiskEnd] = useState<Point | null>(null),
@@ -221,6 +228,23 @@ export function App() {
   const mapReady = useCallback((handle: MapHandle) => {
     map.current = handle;
   }, []);
+  const chooseStudyArea = (next: StudyArea) => {
+    if (next === selectedArea) return;
+    setSelectedArea(next);
+    setHorizon(0);
+    setSelectedRoad(null);
+    setRiskStart(null);
+    setRiskEnd(null);
+    setRiskRequested(false);
+    setRoutingConfig(null);
+    setSelectedRiskRoute("recommended");
+    setPanel("overview");
+    setExpanded(false);
+    setPresentation(false);
+    riskFitted.current = false;
+    previousPath.current = null;
+    map.current?.fitArea(STUDY_AREAS[next].bounds);
+  };
   const switchView = (demo: boolean) => {
     setRiskMode(demo);
     setRiskRequested(false);
@@ -241,8 +265,8 @@ export function App() {
     setAreaFit((n) => n + 1);
   };
   useEffect(() => {
-    if (areaFit) map.current?.fitArea(AREA_BOUNDS);
-  }, [areaFit]);
+    if (areaFit) map.current?.fitArea(risk.snapshot?.area.bounds || STUDY_AREAS[selectedArea].bounds);
+  }, [areaFit, selectedArea]);
   const inspectRoad = (id: string) => {
     setSelectedRoad(id);
     showPanel("road");
@@ -260,13 +284,13 @@ export function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    api<RoutingConfig>("/risk/config", { signal: controller.signal })
+    api<RoutingConfig>(`/risk/config?area=${selectedArea}`, { signal: controller.signal })
       .then((data) => {
         if (!controller.signal.aborted) setRoutingConfig(data);
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [riskRefresh]);
+  }, [riskRefresh, selectedArea]);
   useEffect(() => {
     if (!riskMode || !riskRequested) return;
     const timer = setInterval(() => setRiskRefresh((n) => n + 1), 30000);
@@ -299,7 +323,7 @@ export function App() {
     setClosureBusy(true);
     setClosureError("");
     try {
-      await api(`/risk/segments/${encodeURIComponent(id)}/status`, {
+      await api(`/risk/segments/${encodeURIComponent(id)}/status?area=${selectedArea}`, {
         method: "PATCH",
         body: { status, revision: risk.snapshot.revision },
       });
@@ -1255,6 +1279,7 @@ export function App() {
           picking={!!pick}
           risk={risk.snapshot}
           riskMode={riskMode}
+          studyArea={selectedArea}
           onlineTiles={onlineTiles}
           selectedRoad={selectedRoad}
           onRoad={inspectRoad}
@@ -1271,6 +1296,7 @@ export function App() {
             {riskMode ? (
               <RiskBriefing
                 snapshot={risk.snapshot}
+                areaName={STUDY_AREAS[selectedArea].name}
                 error={risk.error}
                 loading={risk.loading}
                 onRoad={inspectRoad}
@@ -1320,21 +1346,15 @@ export function App() {
           </button>
         </div>
         {riskMode ? (
-          <div className="map-search risk-location">
-            <Icon name="pin" size={18} />
-            <div>
-              <strong>Vijay Nagar, Indore</strong>
-              <span>Bundled OSM roads · simulated risk</span>
-            </div>
-            <IconButton
-              icon="search"
-              label="Inspect mapped roads"
-              onClick={() => {
-                setPanel("overview");
-                setExpanded(true);
-                setCollapsed(false);
-              }}
-            />
+          <div className="map-search risk-location study-area-switch" aria-label="Study area">
+            <button aria-pressed={selectedArea === "nepal"} onClick={() => chooseStudyArea("nepal")}>
+              <span className="study-area-index">01 / NEPAL PILOT</span>
+              <strong>Kathmandu Valley</strong>
+            </button>
+            <button aria-pressed={selectedArea === "indore"} onClick={() => chooseStudyArea("indore")}>
+              <span className="study-area-index">02 / INDIA PILOT</span>
+              <strong>Vijay Nagar</strong>
+            </button>
           </div>
         ) : (
           <div className="map-search">
@@ -1403,6 +1423,28 @@ export function App() {
             )}
           </div>
         )}
+        {riskMode && selectedArea === "nepal" && (
+          <section className="pilot-story" aria-label="Nepal pilot introduction">
+            <span className="pilot-story-kicker"><i /> NEPAL / KATHMANDU VALLEY</span>
+            <h2>Know the road before the water arrives.</h2>
+            <p>Real mapped streets. A clearly simulated monsoon scenario, explored in 30, 60 and 90 minutes.</p>
+            <div className="pilot-locator">
+              <svg viewBox="0 0 300 130" role="img" aria-label="Nepal outline with Kathmandu pilot location">
+                <path d={nepalOutlinePath} />
+                <circle className="pilot-locator-halo" cx={pilotX} cy={pilotY} r="12" />
+                <circle className="pilot-locator-point" cx={pilotX} cy={pilotY} r="4" />
+                <text x={pilotX + 11} y={pilotY - 6}>KATHMANDU PILOT</text>
+              </svg>
+              <span>NEPAL COUNTRY OUTLINE · NATURAL EARTH</span>
+            </div>
+            <div className="pilot-story-bottom">
+              <span><strong>{risk.snapshot?.summary.total ?? "—"}</strong> mapped road segments</span>
+              <button onClick={() => setHorizon(horizon === 90 ? 0 : 90)}>
+                {horizon === 90 ? "Return to now" : "Explore +90 min"} <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </section>
+        )}
         <div className="map-toolbar">
           <IconButton
             icon="plus"
@@ -1426,7 +1468,7 @@ export function App() {
           />
           <IconButton
             icon="refresh"
-            label="Reset map to Indore"
+            label="Reset map to Kathmandu"
             onClick={() => map.current?.reset()}
           />
           <span />

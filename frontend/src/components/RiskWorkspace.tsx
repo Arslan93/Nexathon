@@ -97,12 +97,14 @@ export function RiskTimeline({
 
 export function RiskBriefing({
   snapshot,
+  areaName,
   error,
   loading,
   onRoad,
   onRetry,
 }: {
   snapshot: RiskSnapshot | null;
+  areaName: string;
   error: string;
   loading: boolean;
   onRoad: (id: string) => void;
@@ -128,7 +130,7 @@ export function RiskBriefing({
   }, [snapshot, query, filter]);
   return (
     <>
-      <PanelHeading label="FLOOD-RISK STUDY AREA" title="Vijay Nagar, Indore" />
+      <PanelHeading label="FLOOD-RISK STUDY AREA" title={snapshot?.area.name || areaName} />
       <div className="demo-explanation">
         <span className="demo-tag">DEMO DATA</span>
         <p>
