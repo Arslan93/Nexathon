@@ -1,0 +1,143 @@
+[
+  {
+    "bodyWidth": 320,
+    "documentWidth": 320,
+    "height": 800,
+    "mapWidth": 320,
+    "visiblePanels": [
+      {
+        "bottom": 691,
+        "right": 320,
+        "width": 320
+      }
+    ],
+    "width": 320
+  },
+  {
+    "bodyWidth": 360,
+    "documentWidth": 360,
+    "height": 800,
+    "mapWidth": 360,
+    "visiblePanels": [
+      {
+        "bottom": 691,
+        "right": 360,
+        "width": 360
+      }
+    ],
+    "width": 360
+  },
+  {
+    "bodyWidth": 390,
+    "documentWidth": 390,
+    "height": 800,
+    "mapWidth": 390,
+    "visiblePanels": [
+      {
+        "bottom": 691,
+        "right": 390,
+        "width": 390
+      }
+    ],
+    "width": 390
+  },
+  {
+    "bodyWidth": 430,
+    "documentWidth": 430,
+    "height": 800,
+    "mapWidth": 430,
+    "visiblePanels": [
+      {
+        "bottom": 691,
+        "right": 430,
+        "width": 430
+      }
+    ],
+    "width": 430
+  },
+  {
+    "bodyWidth": 768,
+    "documentWidth": 768,
+    "height": 900,
+    "mapWidth": 768,
+    "visiblePanels": [
+      {
+        "bottom": 708,
+        "right": 752,
+        "width": 310
+      }
+    ],
+    "width": 768
+  },
+  {
+    "bodyWidth": 1024,
+    "documentWidth": 1024,
+    "height": 900,
+    "mapWidth": 1024,
+    "visiblePanels": [
+      {
+        "bottom": 708,
+        "right": 1004,
+        "width": 340
+      }
+    ],
+    "width": 1024
+  },
+  {
+    "bodyWidth": 1280,
+    "documentWidth": 1280,
+    "height": 900,
+    "mapWidth": 1280,
+    "visiblePanels": [
+      {
+        "bottom": 708,
+        "right": 308,
+        "width": 280
+      },
+      {
+        "bottom": 708,
+        "right": 1260,
+        "width": 340
+      }
+    ],
+    "width": 1280
+  },
+  {
+    "bodyWidth": 1440,
+    "documentWidth": 1440,
+    "height": 900,
+    "mapWidth": 1440,
+    "visiblePanels": [
+      {
+        "bottom": 708,
+        "right": 306,
+        "width": 280
+      },
+      {
+        "bottom": 708,
+        "right": 1420,
+        "width": 340
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "bodyWidth": 1920,
+    "documentWidth": 1920,
+    "height": 900,
+    "mapWidth": 1920,
+    "visiblePanels": [
+      {
+        "bottom": 708,
+        "right": 337,
+        "width": 312
+      },
+      {
+        "bottom": 708,
+        "right": 1900,
+        "width": 340
+      }
+    ],
+    "width": 1920
+  }
+]

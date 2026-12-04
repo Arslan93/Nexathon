@@ -1,0 +1,15 @@
+.local/
+node_modules/
+.DS_Store
+tmp/
+frontend/dist/
+frontend/node_modules/
+*.log
+.venv/
+__pycache__/
+.pytest_cache/
+backend/data/indore-osm-source.xml
+output/JalRakshak_Prototype.zip
+output/JalRakshak_Real_Data.zip
+output/JalRakshak_Phase01.zip
+output/JalRakshak_Phase02.zip

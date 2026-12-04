@@ -1,0 +1,78 @@
+[
+  {
+    "horizon": 0,
+    "segments": 2364,
+    "summary": {
+      "low": 757,
+      "moderate": 1279,
+      "high": 277,
+      "severe": 0,
+      "unknown": 51,
+      "total": 2364
+    },
+    "medianMs": 29.17,
+    "runsMs": [
+      66.79,
+      29.17,
+      26.78
+    ],
+    "bytes": 1332513
+  },
+  {
+    "horizon": 30,
+    "segments": 2364,
+    "summary": {
+      "low": 757,
+      "moderate": 858,
+      "high": 698,
+      "severe": 0,
+      "unknown": 51,
+      "total": 2364
+    },
+    "medianMs": 25.77,
+    "runsMs": [
+      27.8,
+      25.45,
+      25.77
+    ],
+    "bytes": 1327801
+  },
+  {
+    "horizon": 60,
+    "segments": 2364,
+    "summary": {
+      "low": 757,
+      "moderate": 858,
+      "high": 421,
+      "severe": 277,
+      "unknown": 51,
+      "total": 2364
+    },
+    "medianMs": 25.77,
+    "runsMs": [
+      27.7,
+      25.1,
+      25.77
+    ],
+    "bytes": 1320577
+  },
+  {
+    "horizon": 90,
+    "segments": 2364,
+    "summary": {
+      "low": 757,
+      "moderate": 0,
+      "high": 858,
+      "severe": 698,
+      "unknown": 51,
+      "total": 2364
+    },
+    "medianMs": 25.32,
+    "runsMs": [
+      28.24,
+      24.62,
+      25.32
+    ],
+    "bytes": 1317985
+  }
+]

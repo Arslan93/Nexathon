@@ -1,0 +1,7 @@
+{
+  "version": "prototype-weighted-v1",
+  "weights": {"rainfall": 0.35, "elevation": 0.25, "drainage": 0.20, "history": 0.10, "citizen": 0.10},
+  "thresholds": {"moderate": 30, "high": 60, "severe": 80},
+  "rainfallSaturationMmH": 40,
+  "notice": "Illustrative PRD model, not a calibrated hydrological prediction. No score is a probability of flooding."
+}

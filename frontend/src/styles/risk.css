@@ -1,0 +1,703 @@
+[data-risk="low"] {
+  --risk-colour: var(--risk-low);
+}
+[data-risk="moderate"] {
+  --risk-colour: var(--risk-moderate);
+}
+[data-risk="high"] {
+  --risk-colour: var(--risk-high);
+}
+[data-risk="severe"] {
+  --risk-colour: var(--risk-severe);
+}
+[data-risk="unknown"] {
+  --risk-colour: var(--neutral);
+}
+.offline-road-map {
+  background-color: var(--map-empty);
+  background-image:
+    linear-gradient(var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+.risk-location {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--panel-shadow);
+}
+.risk-location > div {
+  flex: 1;
+  min-width: 0;
+}
+.risk-location strong {
+  display: block;
+  font-size: 14px;
+}
+.risk-location span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.risk-location > svg {
+  color: var(--action);
+}
+.view-mode-switch {
+  position: absolute;
+  top: 80px;
+  left: var(--left-offset);
+  z-index: 550;
+  display: flex;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--panel-shadow);
+  gap: 3px;
+}
+.view-mode-switch button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  padding: 7px 11px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.view-mode-switch button[aria-pressed="true"] {
+  background: var(--action-wash);
+  color: var(--action);
+}
+.view-mode-switch small {
+  font: 10px var(--font-data);
+  letter-spacing: 0.5px;
+}
+.workspace-tools,
+.presentation .workspace-tools {
+  top: 132px;
+}
+.risk-mode .map-toolbar .icon-button:nth-of-type(3),
+.risk-mode .map-toolbar .icon-button:nth-of-type(5) {
+  display: none;
+}
+.demo-tag {
+  display: inline-flex;
+  align-items: center;
+  font: 11px var(--font-data);
+  letter-spacing: 0.7px;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  color: var(--action);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.demo-explanation {
+  margin: 18px 0;
+}
+.demo-explanation p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 10px;
+  color: var(--secondary);
+}
+.risk-overview-metric {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 24px 0 18px;
+}
+.risk-overview-metric > strong {
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1;
+}
+.risk-overview-metric > span {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.risk-overview-metric small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.risk-distribution {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+  margin: 14px 0 20px;
+}
+.risk-distribution span {
+  background: var(--risk-colour);
+  border-radius: 1px;
+  transition: flex var(--motion-standard);
+}
+.risk-counts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px;
+}
+.risk-counts button {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  min-height: 35px;
+  padding: 5px 7px;
+  text-align: left;
+  color: var(--secondary);
+}
+.risk-counts button:hover,
+.risk-counts button[aria-pressed="true"] {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.risk-counts i {
+  height: 3px;
+  width: 15px;
+  background: var(--risk-colour);
+}
+.risk-counts strong {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+}
+.road-search-label {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.road-search-label input {
+  width: 100%;
+  border: 1px solid var(--border);
+  padding: 10px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  min-height: 42px;
+}
+.road-list-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.road-list-heading button {
+  border: 0;
+  background: none;
+  color: var(--action);
+  font-size: 12px;
+  min-height: 32px;
+}
+.risk-road-list > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  padding: 14px 0;
+  text-align: left;
+}
+.risk-road-list > button:hover {
+  background: var(--action-wash);
+}
+.risk-road-list > button > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.risk-road-list strong {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  display: block;
+}
+.risk-road-list small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.risk-value {
+  text-align: right;
+  font: 20px var(--font-data);
+  color: var(--risk-colour);
+}
+.risk-value small {
+  font: 11px var(--font-ui);
+  color: var(--risk-colour);
+}
+.risk-timeline {
+  position: absolute;
+  bottom: 20px;
+  left: var(--left-offset);
+  right: var(--right-offset);
+  z-index: 500;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  padding: 14px 16px;
+  box-shadow: var(--panel-shadow);
+}
+.risk-timeline-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.risk-timeline-heading > strong {
+  font-size: 14px;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.risk-timeline-heading > strong svg {
+  color: var(--action);
+}
+.risk-timeline-heading .demo-tag {
+  font-size: 9px;
+  padding: 4px 6px;
+}
+.scenario-time {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.risk-horizons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.risk-horizons button {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  text-align: left;
+  color: var(--secondary);
+}
+.risk-horizons button[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--action);
+  background: var(--action-wash);
+  box-shadow: inset 0 -2px var(--action);
+}
+.risk-horizons button > span:first-child {
+  font: 16px var(--font-data);
+  white-space: nowrap;
+}
+.risk-horizons small {
+  font: 11px var(--font-ui);
+}
+.horizon-status {
+  font-size: 11px;
+  color: var(--action);
+}
+.risk-inline-error {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.risk-inline-error button {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 3px;
+  padding: 9px 12px;
+  min-height: 40px;
+  color: var(--action);
+}
+.risk-legend {
+  position: absolute;
+  left: var(--left-offset);
+  bottom: 146px;
+  z-index: 490;
+  display: flex;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  max-width: calc(100% - var(--left-offset) - var(--right-offset));
+  flex-wrap: wrap;
+}
+.risk-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.risk-legend i {
+  height: 3px;
+  width: 13px;
+  background: var(--risk-colour);
+}
+.risk-legend strong {
+  font-size: 12px;
+  font-weight: 450;
+}
+.risk-legend small {
+  font: 10px var(--font-data);
+  color: var(--muted);
+}
+.road-risk-score {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 20px 0;
+  color: var(--risk-colour);
+}
+.road-risk-score > strong {
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1;
+}
+.road-risk-score small {
+  font-size: 16px;
+  color: var(--muted);
+}
+.road-risk-score > span {
+  font-size: 16px;
+  font-weight: 500;
+}
+.road-confidence {
+  border-left: 2px solid var(--border);
+  padding: 12px 14px;
+  background: var(--surface-2);
+  margin: 20px 0;
+}
+.road-confidence strong {
+  font-size: 14px;
+}
+.road-confidence p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--secondary);
+  margin-top: 8px;
+}
+.risk-subheading {
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.2px;
+  margin: 24px 0 18px;
+}
+.risk-factors {
+  display: grid;
+  gap: 18px;
+}
+.risk-factors > div > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+.risk-factors strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.risk-factors small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 6px;
+}
+.factor-track {
+  height: 5px;
+  background: var(--border-subtle);
+  border-radius: 2px;
+  margin-top: 9px;
+  overflow: hidden;
+}
+.factor-track span {
+  display: block;
+  height: 100%;
+  background: var(--action);
+  transition: width var(--motion-standard);
+}
+.road-trend {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 22px;
+}
+.road-trend button {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 12px 3px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  border-radius: 4px;
+}
+.road-trend button[aria-pressed="true"] {
+  border-color: var(--action);
+}
+.road-trend strong {
+  font-size: 23px;
+  font-weight: 400;
+  color: var(--risk-colour);
+}
+.road-trend small {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.road-trend span {
+  font-size: 10px;
+  color: var(--risk-colour);
+}
+.presentation .risk-timeline {
+  display: none;
+}
+.presentation .risk-legend {
+  bottom: 22px;
+}
+.risk-mode .advisory-bar strong {
+  color: var(--action);
+}
+@media (max-width: 1280px) {
+  .risk-legend {
+    gap: 10px;
+  }
+  .risk-legend small {
+    display: none;
+  }
+  .risk-timeline-heading .scenario-time {
+    font-size: 11px;
+  }
+  .horizon-status {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .risk-timeline-heading .scenario-time {
+    display: none;
+  }
+  .risk-horizons button {
+    padding: 7px 10px;
+  }
+  .risk-timeline-heading > strong {
+    font-size: 13px;
+  }
+  .risk-legend {
+    gap: 10px;
+    padding: 9px;
+  }
+  .risk-legend strong {
+    font-size: 11px;
+  }
+}
+@media (max-width: 760px) {
+  .view-mode-switch {
+    top: 74px;
+    left: 12px;
+  }
+  .view-mode-switch button {
+    font-size: 12px;
+    min-height: 44px;
+    padding: 7px 9px;
+  }
+  .view-mode-switch small {
+    font-size: 9px;
+  }
+  .view-mode-switch svg {
+    display: none;
+  }
+  .workspace-tools,
+  .presentation .workspace-tools {
+    top: 132px;
+  }
+  .risk-location {
+    height: 46px;
+    max-width: none;
+  }
+  .risk-location strong {
+    font-size: 14px;
+  }
+  .risk-location span {
+    font-size: 11px;
+  }
+  .risk-location .icon-button {
+    height: 40px;
+    width: 40px;
+    min-width: 40px;
+  }
+  .risk-timeline {
+    left: 12px;
+    right: 12px;
+    bottom: 146px;
+    padding: 10px;
+    height: 90px;
+    z-index: 550;
+  }
+  .risk-timeline-heading {
+    margin-bottom: 7px;
+    gap: 7px;
+  }
+  .risk-timeline-heading > strong {
+    font-size: 12px;
+  }
+  .risk-timeline-heading .demo-tag {
+    margin-left: auto;
+    font-size: 9px;
+    padding: 2px 4px;
+  }
+  .scenario-time {
+    display: none;
+  }
+  .risk-horizons {
+    gap: 5px;
+  }
+  .risk-horizons button {
+    justify-content: center;
+    min-height: 44px;
+    padding: 5px 3px;
+  }
+  .risk-horizons button > span:first-child {
+    font-size: 15px;
+  }
+  .risk-horizons small {
+    font-size: 10px;
+  }
+  .risk-inline-error {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+  .risk-legend {
+    left: 12px;
+    right: 12px;
+    bottom: 245px;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    padding: 9px 8px;
+  }
+  .risk-legend > span {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+  }
+  .risk-legend strong {
+    font-size: 10px;
+  }
+  .risk-legend i {
+    width: 9px;
+  }
+  .risk-legend small {
+    display: none;
+  }
+  .risk-mode.sheet-expanded .context-panel {
+    height: min(54dvh, 620px);
+  }
+  .risk-mode.sheet-expanded .risk-timeline {
+    bottom: auto;
+    top: 70px;
+  }
+  .risk-mode.sheet-expanded .risk-legend {
+    display: grid;
+    top: 165px;
+    bottom: auto;
+  }
+  .risk-mode.sheet-expanded .view-mode-switch,
+  .risk-mode.sheet-expanded .workspace-tools,
+  .risk-mode.sheet-expanded .map-toolbar {
+    display: none;
+  }
+  .risk-counts button {
+    min-height: 44px;
+  }
+  .risk-mode .briefing .panel-scroll {
+    padding-top: 5px;
+  }
+  .demo-explanation p {
+    font-size: 14px;
+  }
+  .risk-overview-metric > span {
+    font-size: 14px;
+  }
+  .risk-road-list small,
+  .risk-factors small {
+    font-size: 12px;
+  }
+  .road-search-label input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .risk-factors strong {
+    font-size: 14px;
+  }
+  .risk-factors > div > div:first-child {
+    font-size: 13px;
+  }
+  .risk-mode .advisory-bar {
+    font-size: 10px;
+  }
+  .road-trend span {
+    font-size: 11px;
+  }
+  .risk-mode .context-panel .panel-heading h2 {
+    font-size: 19px;
+  }
+  .risk-mode .context-panel .eyebrow {
+    font-size: 9px;
+  }
+  .presentation .risk-legend {
+    top: auto !important;
+    bottom: 12px;
+  }
+  .presentation .risk-timeline {
+    display: none !important;
+  }
+}
+@media (max-width: 359px) {
+  .risk-location span {
+    font-size: 10px;
+  }
+  .risk-legend strong {
+    font-size: 9px;
+  }
+  .risk-legend i {
+    width: 7px;
+  }
+  .view-mode-switch button {
+    font-size: 11px;
+  }
+}

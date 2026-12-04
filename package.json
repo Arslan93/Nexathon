@@ -1,0 +1,22 @@
+{
+  "name": "jalrakshak-prototype",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Real maps, weather, road routing and local observations for JalRakshak",
+  "scripts": {
+    "start": "node scripts/start.cjs",
+    "dev": "node scripts/start.cjs",
+    "start:live": "node server.cjs",
+    "setup": "node scripts/setup-backend.cjs",
+    "test:backend": "node scripts/test-backend.cjs",
+    "build": "npm --prefix frontend run build",
+    "frontend": "npm --prefix frontend run dev",
+    "test": "node --test tests/geo.test.cjs tests/server.test.cjs tests/route-weather.test.cjs tests/map-ui.test.cjs tests/risk-gateway.test.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  }
+}

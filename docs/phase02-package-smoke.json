@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "packageFiles": 144,
+  "segments": 2364,
+  "horizons": [
+    0,
+    30,
+    60,
+    90
+  ],
+  "counts": {
+    "0": [
+      757,
+      1279,
+      277,
+      0,
+      51
+    ],
+    "30": [
+      757,
+      858,
+      698,
+      0,
+      51
+    ],
+    "60": [
+      757,
+      858,
+      421,
+      277,
+      51
+    ],
+    "90": [
+      757,
+      0,
+      858,
+      698,
+      51
+    ]
+  },
+  "trend": [
+    53,
+    63,
+    76,
+    85
+  ],
+  "frontendAssetsChecked": 4,
+  "isolatedReportStorage": true,
+  "note": "Fresh ZIP extraction, both services launched by packaged supervisor on temporary localhost ports. Reused already-installed Python dependencies via JAL_PYTHON; not a second-OS or fresh-Python installation test."
+}

@@ -1,0 +1,26 @@
+{
+  "version": "risk-routing-v1",
+  "penalties": {
+    "low": 1,
+    "moderate": 3,
+    "high": 10
+  },
+  "maxSnapM": 60,
+  "examples": [
+    {
+      "id": "forecast-detour",
+      "name": "Forecast detour",
+      "description": "Compare Now and +90 min on actual OSM roads. Risk inputs are simulated.",
+      "start": {
+        "lat": 22.7487932,
+        "lng": 75.9054976,
+        "name": "Service Road \u00b7 example start"
+      },
+      "end": {
+        "lat": 22.7599671,
+        "lng": 75.9016578,
+        "name": "Residential road \u00b7 example destination"
+      }
+    }
+  ]
+}

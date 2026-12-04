@@ -1,0 +1,72 @@
+[
+  {
+    "theme": "dark",
+    "foreground": "text",
+    "background": "surface",
+    "ratio": 15.71,
+    "AA_normal_text": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "secondary",
+    "background": "surface",
+    "ratio": 8.0,
+    "AA_normal_text": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "muted",
+    "background": "surface",
+    "ratio": 6.3,
+    "AA_normal_text": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "muted",
+    "background": "surface-2",
+    "ratio": 5.76,
+    "AA_normal_text": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "action-text",
+    "background": "action",
+    "ratio": 7.6,
+    "AA_normal_text": true
+  },
+  {
+    "theme": "light",
+    "foreground": "text",
+    "background": "surface",
+    "ratio": 14.58,
+    "AA_normal_text": true
+  },
+  {
+    "theme": "light",
+    "foreground": "secondary",
+    "background": "surface",
+    "ratio": 6.51,
+    "AA_normal_text": true
+  },
+  {
+    "theme": "light",
+    "foreground": "muted",
+    "background": "surface",
+    "ratio": 5.37,
+    "AA_normal_text": true
+  },
+  {
+    "theme": "light",
+    "foreground": "muted",
+    "background": "surface-2",
+    "ratio": 4.91,
+    "AA_normal_text": true
+  },
+  {
+    "theme": "light",
+    "foreground": "action-text",
+    "background": "action",
+    "ratio": 5.85,
+    "AA_normal_text": true
+  }
+]

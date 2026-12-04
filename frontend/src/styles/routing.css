@@ -1,0 +1,302 @@
+.app {
+  overflow: clip;
+}
+.route-sheet-summary {
+  display: none;
+}
+.risk-mode .toast {
+  bottom: 230px;
+  pointer-events: none;
+}
+.risk-mode .toast .icon-button {
+  pointer-events: auto;
+}
+@media (max-width: 760px) {
+  .risk-mode .toast {
+    bottom: 116px;
+  }
+}
+@media (max-width: 760px) {
+  .app.risk-mode:not(.sheet-expanded)
+    .inspector
+    .panel-scroll
+    > .risk-route-planner {
+    display: block;
+  }
+  .app.risk-mode:not(.sheet-expanded)
+    .risk-route-planner
+    > :not(.panel-heading):not(.route-sheet-summary) {
+    display: none;
+  }
+  .app.risk-mode:not(.sheet-expanded)
+    .risk-route-planner
+    > .route-sheet-summary {
+    display: block;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--secondary);
+  }
+  .app.risk-mode:not(.sheet-expanded) .risk-route-planner .panel-heading {
+    margin-bottom: 8px;
+  }
+}
+.risk-route-planner .body-copy {
+  margin: 12px 0;
+}
+.risk-route-inputs {
+  margin: 20px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.risk-route-inputs > button {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 12px;
+  background: var(--surface-2);
+  border: 0;
+  text-align: left;
+  min-height: 70px;
+}
+.risk-route-inputs > button + button {
+  border-top: 1px solid var(--border);
+}
+.risk-route-inputs > button:hover {
+  background: var(--surface-3);
+}
+.risk-route-inputs > button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.risk-route-inputs small {
+  display: block;
+  color: var(--secondary);
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.risk-route-inputs strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.endpoint-letter {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--action);
+  color: var(--action);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font: 12px var(--font-data);
+}
+.routing-examples {
+  margin: 12px 0;
+}
+.routing-examples button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--action-wash);
+  border: 1px solid var(--border);
+  color: var(--action);
+  padding: 11px;
+  border-radius: 4px;
+  width: 100%;
+  font-size: 14px;
+}
+.routing-context {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin: 22px 0 12px;
+  font: 12px var(--font-data);
+  color: var(--secondary);
+}
+.routing-context span:last-child {
+  text-transform: capitalize;
+}
+.route-decision {
+  border-left: 2px solid var(--action);
+  padding: 4px 0 4px 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+.risk-route-options {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+.risk-route-options > button {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  background: var(--surface-2);
+}
+.risk-route-options > button[aria-pressed="true"] {
+  border-color: var(--action);
+  box-shadow: inset 3px 0 var(--action);
+  background: var(--action-wash);
+}
+.risk-route-options > button > span {
+  font-size: 14px;
+}
+.risk-route-options > button > strong {
+  font: 28px var(--font-data);
+}
+.risk-route-options strong small {
+  font-size: 14px;
+}
+.risk-route-options button > div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.risk-route-options b {
+  display: block;
+  font: 15px var(--font-data);
+  color: var(--text);
+  margin-top: 6px;
+}
+.risk-route-options button > small {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.routing-details {
+  margin: 18px 0;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.routing-details summary {
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1.6;
+}
+.routing-details > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 13px 0;
+  text-align: left;
+  background: none;
+  font-size: 14px;
+}
+.routing-details small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.no-route {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--risk-high);
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+.no-route h3 {
+  font-size: 18px;
+  margin: 12px 0;
+}
+.no-route p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.no-route small {
+  display: block;
+  margin-top: 12px;
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.routing-closures {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.routing-closures h3 {
+  font-size: 16px;
+}
+.routing-closures > div {
+  padding: 12px 0;
+  display: grid;
+  gap: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.routing-closures > div > button:first-child {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--action);
+  text-align: left;
+  font-size: 14px;
+}
+.road-routing-actions {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+.road-routing-actions .two-actions {
+  margin: 0;
+}
+.risk-legend {
+  flex-wrap: wrap;
+  max-width: calc(100% - var(--left-offset) - var(--right-offset));
+}
+.risk-legend .closure-legend i {
+  border-top: 3px dotted var(--text);
+  background: none;
+  height: 0;
+}
+@media (max-width: 760px) {
+  .risk-legend {
+    max-width: none;
+    gap: 7px 10px;
+    justify-content: center;
+    padding: 7px;
+  }
+  .risk-legend span {
+    font-size: 10px;
+  }
+  .risk-mode.sheet-expanded .risk-legend {
+    top: 165px;
+  }
+  .risk-route-planner .button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .risk-legend {
+    column-gap: 7px;
+  }
+  .risk-legend i {
+    width: 8px;
+  }
+}
+
+.route-setup {
+  margin: 16px 0;
+  border-block: 1px solid var(--border);
+  padding: 12px 0;
+}
+.route-setup > summary {
+  font-size: 14px;
+  color: var(--action);
+  cursor: pointer;
+  min-height: 24px;
+}

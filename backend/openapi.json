@@ -1,0 +1,1199 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "JalRakshak road-risk API",
+    "description": "Phase 03: actual OSM roads, simulated risk and backend graph routing; no live flood prediction or official closures.",
+    "version": "0.5.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/routing-config": {
+      "get": {
+        "summary": "Routing Config",
+        "operationId": "routing_config_api_routing_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/routes": {
+      "post": {
+        "summary": "Routes",
+        "operationId": "routes_api_routes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/segments/{segment_id}/status": {
+      "patch": {
+        "summary": "Closure",
+        "operationId": "closure_api_segments__segment_id__status_patch",
+        "parameters": [
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Segment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/segments": {
+      "get": {
+        "summary": "Segments",
+        "operationId": "segments_api_segments_get",
+        "parameters": [
+          {
+            "name": "horizon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Horizon"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "demo",
+                "live"
+              ],
+              "type": "string",
+              "default": "demo",
+              "title": "Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/segments/{segment_id}": {
+      "get": {
+        "summary": "Detail",
+        "operationId": "detail_api_segments__segment_id__get",
+        "parameters": [
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "horizon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Horizon"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "demo",
+                "live"
+              ],
+              "type": "string",
+              "default": "demo",
+              "title": "Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Area": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "bounds": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Bounds"
+          },
+          "center": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Center"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "extractedAt": {
+            "type": "string",
+            "title": "Extractedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "bounds",
+          "center",
+          "source",
+          "licence",
+          "extractedAt"
+        ],
+        "title": "Area"
+      },
+      "ClosureRequest": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "closed",
+              "unverified"
+            ],
+            "title": "Status"
+          },
+          "revision": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "revision"
+        ],
+        "title": "ClosureRequest"
+      },
+      "Confidence": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Level"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "reason"
+        ],
+        "title": "Confidence"
+      },
+      "Detail": {
+        "properties": {
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Mode"
+          },
+          "horizonMinutes": {
+            "type": "integer",
+            "title": "Horizonminutes"
+          },
+          "issuedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuedat"
+          },
+          "validAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validat"
+          },
+          "syntheticInputs": {
+            "type": "boolean",
+            "title": "Syntheticinputs"
+          },
+          "feature": {
+            "$ref": "#/components/schemas/Feature"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/Factor"
+            },
+            "type": "array",
+            "title": "Factors"
+          },
+          "trend": {
+            "items": {
+              "$ref": "#/components/schemas/Trend"
+            },
+            "type": "array",
+            "title": "Trend"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "mode",
+          "horizonMinutes",
+          "issuedAt",
+          "validAt",
+          "syntheticInputs",
+          "feature",
+          "factors",
+          "trend",
+          "notice"
+        ],
+        "title": "Detail"
+      },
+      "Factor": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "normalizedValue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalizedvalue"
+          },
+          "contribution": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contribution"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "rawValue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rawvalue"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "weight",
+          "normalizedValue",
+          "contribution",
+          "source"
+        ],
+        "title": "Factor"
+      },
+      "Feature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature",
+            "title": "Type",
+            "default": "Feature"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/Geometry"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/Properties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "geometry",
+          "properties"
+        ],
+        "title": "Feature"
+      },
+      "Geometry": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "LineString",
+            "title": "Type",
+            "default": "LineString"
+          },
+          "coordinates": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Coordinates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "coordinates"
+        ],
+        "title": "Geometry"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Properties": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "osmWayId": {
+            "type": "string",
+            "title": "Osmwayid"
+          },
+          "highway": {
+            "type": "string",
+            "title": "Highway"
+          },
+          "lengthM": {
+            "type": "number",
+            "title": "Lengthm"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "severe",
+              "unknown"
+            ],
+            "title": "Level"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "roadStatus": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "closed"
+            ],
+            "title": "Roadstatus",
+            "default": "unverified"
+          },
+          "closureSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closuresource"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "osmWayId",
+          "highway",
+          "lengthM",
+          "score",
+          "level",
+          "confidence",
+          "reason"
+        ],
+        "title": "Properties"
+      },
+      "RouteOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/Geometry"
+          },
+          "distanceM": {
+            "type": "number",
+            "title": "Distancem"
+          },
+          "durationSeconds": {
+            "type": "null",
+            "title": "Durationseconds"
+          },
+          "weightedCost": {
+            "type": "number",
+            "title": "Weightedcost"
+          },
+          "meanRisk": {
+            "type": "number",
+            "title": "Meanrisk"
+          },
+          "maxRisk": {
+            "type": "integer",
+            "title": "Maxrisk"
+          },
+          "exposureM": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Exposurem"
+          },
+          "segmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Segmentids"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RouteStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "geometry",
+          "distanceM",
+          "weightedCost",
+          "meanRisk",
+          "maxRisk",
+          "exposureM",
+          "segmentIds",
+          "steps"
+        ],
+        "title": "RouteOption"
+      },
+      "RoutePoint": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "maximum": 85.0,
+            "minimum": -85.0,
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "RoutePoint"
+      },
+      "RouteRequest": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/RoutePoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/RoutePoint"
+          },
+          "horizon": {
+            "type": "integer",
+            "enum": [
+              0,
+              30,
+              60,
+              90
+            ],
+            "title": "Horizon",
+            "default": 0
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Mode",
+            "default": "demo"
+          },
+          "revision": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "revision"
+        ],
+        "title": "RouteRequest"
+      },
+      "RouteResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_acceptable_route",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasonCode": {
+            "type": "string",
+            "title": "Reasoncode"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Mode"
+          },
+          "horizonMinutes": {
+            "type": "integer",
+            "title": "Horizonminutes"
+          },
+          "syntheticInputs": {
+            "type": "boolean",
+            "title": "Syntheticinputs"
+          },
+          "validAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validat"
+          },
+          "request": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Request"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteOption"
+            },
+            "type": "array",
+            "title": "Routes"
+          },
+          "recommendedId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendedid"
+          },
+          "endpoints": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SnappedPoint"
+            },
+            "type": "object",
+            "title": "Endpoints"
+          },
+          "excluded": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Excluded"
+          },
+          "avoided": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Avoided"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline"
+          },
+          "policy": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Policy"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reasonCode",
+          "reason",
+          "revision",
+          "mode",
+          "horizonMinutes",
+          "syntheticInputs",
+          "validAt",
+          "request",
+          "routes",
+          "recommendedId",
+          "endpoints",
+          "excluded",
+          "avoided",
+          "baseline",
+          "policy",
+          "confidence",
+          "notice"
+        ],
+        "title": "RouteResult"
+      },
+      "RouteStep": {
+        "properties": {
+          "segmentId": {
+            "type": "string",
+            "title": "Segmentid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "distanceM": {
+            "type": "number",
+            "title": "Distancem"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "severe",
+              "unknown"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segmentId",
+          "name",
+          "distanceM",
+          "score",
+          "level"
+        ],
+        "title": "RouteStep"
+      },
+      "SnappedPoint": {
+        "properties": {
+          "requested": {
+            "$ref": "#/components/schemas/RoutePoint"
+          },
+          "snapped": {
+            "$ref": "#/components/schemas/RoutePoint"
+          },
+          "distanceM": {
+            "type": "number",
+            "title": "Distancem"
+          },
+          "segmentId": {
+            "type": "string",
+            "title": "Segmentid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requested",
+          "snapped",
+          "distanceM",
+          "segmentId",
+          "name"
+        ],
+        "title": "SnappedPoint"
+      },
+      "Snapshot": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection",
+            "title": "Type",
+            "default": "FeatureCollection"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Mode"
+          },
+          "horizonMinutes": {
+            "type": "integer",
+            "title": "Horizonminutes"
+          },
+          "issuedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuedat"
+          },
+          "validAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validat"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "title": "Fetchedat"
+          },
+          "scenarioLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenariolabel"
+          },
+          "syntheticInputs": {
+            "type": "boolean",
+            "title": "Syntheticinputs"
+          },
+          "area": {
+            "$ref": "#/components/schemas/Area"
+          },
+          "summary": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Summary"
+          },
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "mode",
+          "horizonMinutes",
+          "issuedAt",
+          "validAt",
+          "fetchedAt",
+          "scenarioLabel",
+          "syntheticInputs",
+          "area",
+          "summary",
+          "modelVersion",
+          "notice",
+          "features"
+        ],
+        "title": "Snapshot"
+      },
+      "Trend": {
+        "properties": {
+          "horizonMinutes": {
+            "type": "integer",
+            "title": "Horizonminutes"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "severe",
+              "unknown"
+            ],
+            "title": "Level"
+          },
+          "validAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "horizonMinutes",
+          "score",
+          "level",
+          "validAt"
+        ],
+        "title": "Trend"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

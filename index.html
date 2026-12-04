@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#092a43"><meta name="description" content="Local weather, route comparisons and community observations in one map workspace.">
+  <title>JalRakshak · Map workspace</title>
+  <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="/vendor/leaflet.css">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="live.css"><link rel="stylesheet" href="experience.css">
+  <script src="/vendor/leaflet.js" defer></script><script src="map-coordinates.js" defer></script><script src="live.js" defer></script><script src="experience.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to workspace</a>
+<aside class="sidebar">
+  <a class="brand" href="/" aria-label="JalRakshak home"><span class="brand-mark" data-icon="waves"></span><span>JalRakshak<small>LOCAL AWARENESS</small></span></a>
+  <div class="workspace-label">WORKSPACE</div>
+  <nav aria-label="Main navigation">
+    <button class="nav-item active" data-view="overview" aria-label="Overview" aria-current="page"><span data-icon="map"></span><span>Overview</span></button>
+    <button class="nav-item" data-view="routes" aria-label="Route planner"><span data-icon="route"></span><span>Route planner</span></button>
+    <button class="nav-item" data-view="weather" aria-label="Weather forecast"><span data-icon="rain"></span><span>Weather</span></button>
+    <button class="nav-item" data-view="facilities" aria-label="Nearby hospitals"><span data-icon="building"></span><span>Hospitals</span></button>
+    <div class="nav-divider"></div>
+    <button class="nav-item" data-view="reports" aria-label="Community reports"><span data-icon="pin"></span><span>Observations</span></button>
+    <button class="nav-item" data-view="review" aria-label="Local review"><span data-icon="shield"></span><span>Local review</span></button>
+  </nav>
+  <div class="sidebar-bottom">
+    <button class="nav-item" id="sources-open" aria-label="Data and sources"><span data-icon="info"></span><span>Data & sources</span></button>
+    <div class="workspace-info"><span class="workspace-monogram">JR</span><div>Local workspace<small>Stored on this device</small></div></div>
+  </div>
+</aside>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="breadcrumb"><span class="breadcrumb-root">Workspace</span><span class="breadcrumb-slash">/</span><strong id="view-label">Overview</strong></div>
+    <div class="header-right"><span class="storage-status" id="connection"><i></i>Connecting</span><button class="top-action" id="motion-toggle" aria-pressed="true" title="Toggle interface animations">Motion on</button><button class="top-action tour-shortcut" data-start-tour="0"><span data-icon="info"></span>How it works</button></div>
+  </header>
+  <main id="main-content">
+    <section class="welcome-hero" aria-labelledby="welcome-title">
+      <div class="hero-copy"><div class="hero-kicker"><span class="hero-line"></span>JALRAKSHAK / YOUR CITY, IN VIEW</div><h1 id="welcome-title">From forecast<br>to your <em>next move.</em></h1><p>A closer look at the weather, the roads ahead,<br class="desktop-break"> and what your community is seeing.</p><div class="hero-actions"><button class="button hero-primary" data-start-tour="0"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>Show me how</button><button class="button hero-secondary" data-explore-map><span data-icon="map"></span>Explore the map</button><span class="hero-small">A five-step walkthrough</span></div></div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="water-glow"></div>
+        <svg class="contour-art" viewBox="0 0 600 350" fill="none"><defs><linearGradient id="contour-colour" x1="50" y1="20" x2="550" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#4ae1d0"/><stop offset="1" stop-color="#4278c5"/></linearGradient><linearGradient id="river-colour" x1="100" y1="50" x2="500" y2="320" gradientUnits="userSpaceOnUse"><stop stop-color="#9aeccb"/><stop offset="1" stop-color="#46c7f4"/></linearGradient></defs><g class="contour-lines" stroke="url(#contour-colour)" stroke-width="1"><path d="M-80 315C20 180 100 370 180 220S280 20 380 120 570 130 680-15"/><path d="M-70 300C30 165 105 350 185 205S285 0 385 100 570 110 680-35"/><path d="M-60 285C40 150 110 330 190 190S290-20 390 80 570 90 680-55"/><path d="M-50 270C50 135 115 310 195 175S295-40 395 60 570 70 680-75"/><path d="M-40 255C60 120 120 290 200 160S300-60 400 40 570 50 680-95"/><path d="M-30 240C70 105 125 270 205 145S305-80 405 20 570 30 680-115"/><path d="M-90 330C10 195 95 390 175 235S275 40 375 140 570 150 680 5"/><path d="M-100 345C0 210 90 410 170 250S270 60 370 160 570 170 680 25"/><path d="M-110 360C-10 225 85 430 165 265S265 80 365 180 570 190 680 45"/><path d="M-120 375C-20 240 80 450 160 280S260 100 360 200 570 210 680 65"/><path d="M-130 390C-30 255 75 470 155 295S255 120 355 220 570 230 680 85"/><path d="M-140 405C-40 270 70 490 150 310S250 140 350 240 570 250 680 105"/><path d="M-150 420C-50 285 65 510 145 325S245 160 345 260 570 270 680 125"/><path d="M-160 435C-60 300 60 530 140 340S240 180 340 280 570 290 680 145"/></g><path class="hero-river-glow" d="M135 310C230 290 190 170 300 165S385 75 480 40" stroke="#4ee3d2" stroke-width="20" opacity=".08"/><path class="hero-river" d="M135 310C230 290 190 170 300 165S385 75 480 40" stroke="url(#river-colour)" stroke-width="3" stroke-linecap="round"/><circle class="art-ring" cx="300" cy="165" r="43" stroke="#78eed3" opacity=".22"/><circle cx="300" cy="165" r="23" fill="#0d4659" stroke="#6de8cb" stroke-width="1.5"/><path d="M289 166l7 7 15-17" stroke="#c7f575" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="135" cy="310" r="6" fill="#bff273" stroke="#123f52" stroke-width="3"/><circle cx="480" cy="40" r="6" fill="#63d5ec" stroke="#123f52" stroke-width="3"/></svg>
+        <div class="art-caption art-caption-weather"><span data-icon="rain"></span>Weather</div><div class="art-caption art-caption-routes"><span data-icon="route"></span>Routes</div><div class="art-caption art-caption-reports"><span data-icon="pin"></span>Observations</div><div class="art-footnote">ONE WORKSPACE. MORE CONTEXT.</div>
+      </div>
+    </section>
+    <nav class="getting-started" aria-label="Getting started steps"><button data-start-tour="0"><span class="step-number">01</span><span>Choose your area<small>Start with a city</small></span></button><button data-start-tour="1"><span class="step-number">02</span><span>Plan a journey<small>Set your A and B</small></span></button><button data-start-tour="2"><span class="step-number">03</span><span>Compare routes<small>Look at the evidence</small></span></button><button data-start-tour="3"><span class="step-number">04</span><span>Read the forecast<small>Explore the next 12 hours</small></span></button><button data-start-tour="4"><span class="step-number">05</span><span>Share an observation<small>Report what you see</small></span></button></nav>
+    <section class="page-heading">
+      <div><div class="section-kicker">YOUR WORKSPACE</div><h2>Local conditions</h2><p>Weather and observations for <span id="city-label">Dubai, United Arab Emirates</span>.</p></div>
+      <div class="heading-actions"><label class="city-control"><span data-icon="pin"></span><select id="city-select" aria-label="Choose city"><option value="dubai">Dubai, UAE</option><option value="indore">Indore, India</option><option value="map" disabled>Map area</option></select></label><button id="refresh" class="button secondary" aria-label="Refresh data"><span data-icon="refresh"></span><span>Refresh data</span></button></div>
+    </section>
+
+    <section class="metrics" aria-label="Weather and report summary">
+      <article class="metric"><div class="metric-label">Temperature<span data-icon="sun"></span></div><div class="metric-value"><span id="temperature">—</span><small>°C</small></div><div class="metric-foot" id="weather-condition">Loading weather…</div></article>
+      <article class="metric"><div class="metric-label">Hourly precipitation<span data-icon="rain"></span></div><div class="metric-value"><span id="rain-value">—</span><small>mm</small></div><div class="metric-foot" id="rain-time">Awaiting forecast</div></article>
+      <article class="metric"><div class="metric-label">Precipitation probability<span data-icon="cloud"></span></div><div class="metric-value"><span id="rain-probability">—</span><small>%</small></div><div class="metric-foot">Weather forecast · Not flood probability</div></article>
+      <article class="metric"><div class="metric-label">Local observations<span data-icon="pin"></span></div><div class="metric-value"><span id="report-total">—</span><small>within 20 km</small></div><div class="metric-foot" id="report-caption">Loading observations…</div></article>
+    </section>
+    <div class="live-notice"><span data-icon="info"></span><p><strong>Flood conditions unassessed.</strong> Weather and road data are available; verified flood depth and official closures are not connected.</p><button id="source-details">Data coverage</button></div>
+
+    <div class="live-grid" id="map-workspace">
+      <section class="map-card">
+        <div class="map-header"><div class="map-heading"><h2>Area map</h2><span class="small-tag">OpenStreetMap</span></div><div class="map-tools"><button id="radar-toggle" class="button secondary small" aria-pressed="false"><span data-icon="rain"></span>Rain radar</button><button id="fit-route" class="icon-button" aria-label="Fit route to map" title="Fit route to map"><span data-icon="locate"></span></button></div></div>
+        <div class="real-map-wrapper"><div id="real-map" aria-label="Interactive OpenStreetMap" role="region"></div><div class="map-action-label" id="map-action-label">Click the map to set a point</div><button id="cancel-pick" class="map-cancel" hidden>Cancel selection <kbd>Esc</kbd></button><div id="map-error" class="map-error" role="status" hidden></div></div>
+        <div class="live-map-footer"><span><i class="legend-route"></i>Selected route</span><span><i class="legend-report"></i>Observation</span><span id="radar-status">Radar off</span></div>
+      </section>
+      <aside class="live-side">
+        <article class="detail-card planner">
+          <div class="card-title"><h2>Route planner</h2><span class="transport-label">Driving</span></div>
+          <div class="endpoint-group">
+            <div class="route-endpoint"><span class="endpoint-letter">A</span><div><label>Starting point</label><strong id="start-name">Select a location</strong></div><button class="icon-button" data-pick="start" aria-label="Set start on map" title="Select start on map"><span data-icon="pin"></span></button></div>
+            <div class="route-endpoint"><span class="endpoint-letter destination">B</span><div><label>Destination</label><strong id="end-name">Select a location</strong></div><button class="icon-button" data-pick="end" aria-label="Set destination on map" title="Select destination on map"><span data-icon="pin"></span></button></div>
+          </div>
+          <div class="point-buttons"><button class="button subtle small" id="my-location"><span data-icon="locate"></span>Use my location</button><button class="button subtle small" id="swap-points"><span data-icon="swap"></span>Swap</button></div>
+          <form id="search-form"><label for="search-query">Find a location</label><div class="search-row"><input id="search-query" placeholder="Address, hospital or landmark" minlength="3" maxlength="160" autocomplete="off" required><button class="icon-button" type="submit" aria-label="Search places"><span data-icon="search"></span></button></div></form>
+          <div id="search-results" aria-live="polite"></div>
+          <button id="find-route" class="button primary full-width"><span data-icon="route"></span>Compare routes</button>
+          <div id="route-results" aria-live="polite"><div class="route-empty"><span data-icon="route"></span><p>Choose your destination</p><small>Search for a place or select a point on the map.</small></div></div>
+        </article>
+        <div class="live-community"><span class="community-icon" data-icon="pin"></span><div><h3>Observed an incident?</h3><p>Add waterlogging or an obstruction.</p><button class="text-button" data-pick="report">Add an observation</button></div></div>
+      </aside>
+    </div>
+
+    <section class="section-card evidence-card" id="comparison-section"><div class="section-heading"><div><h2>Route comparison</h2><p>Forecast precipitation and observations along each road option.</p></div><span class="source-tag">5 weather samples / route</span></div><div id="route-evidence" aria-live="polite"><div class="inline-empty"><span data-icon="route"></span><p>Plan a route to compare weather and reported incidents.</p></div></div></section>
+    <section class="forecast-card" id="weather-section"><div class="section-heading"><div><h2>Precipitation forecast</h2><p id="forecast-description">Loading forecast from Open-Meteo…</p></div><span class="source-tag">Next 12 hours</span></div><p id="forecast-explanation" class="forecast-explanation">Awaiting source data.</p><div id="forecast-hours" class="forecast-hours"></div><div class="forecast-foot"><span id="weather-updated">Waiting for source timestamp</span><button id="weather-here" class="text-button">Update for map centre</button></div></section>
+    <section class="section-card" id="locations-section"><div class="section-heading"><div><h2>Nearby hospitals</h2><p>Mapped facilities within 6 km. Capacity and access are unverified.</p></div><button class="button secondary small" id="load-hospitals"><span data-icon="building"></span>Find hospitals here</button></div><div id="hospital-list" class="hospital-list"><div class="inline-empty"><span data-icon="building"></span><p>Search this map area to load hospital locations.</p></div></div></section>
+    <section class="section-card" id="reports-section"><div class="section-heading"><div><h2 id="reports-heading">Community observations</h2><p id="reports-description">Local submissions and their review status.</p></div><button class="button secondary small" data-pick="report"><span data-icon="plus"></span>New observation</button></div><div id="report-list"></div></section>
+    <footer class="page-footer"><span>Map © OpenStreetMap contributors · Weather: Open-Meteo · Routes: OSRM · Radar: RainViewer</span><span>JalRakshak / Local workspace</span></footer>
+  </main>
+</div>
+
+<dialog id="report-dialog" aria-labelledby="report-title"><form id="report-form"><div class="dialog-header"><div><div class="eyebrow">COMMUNITY OBSERVATION</div><h2 id="report-title">Report an incident</h2></div><button type="button" class="icon-button close-dialog" aria-label="Close report form"><span data-icon="close"></span></button></div><p id="report-location" class="dialog-description"></p><div class="form-grid"><div><label for="category">Incident type</label><select id="category" name="category"><option>Waterlogging</option><option>Blocked drain</option><option>Road obstruction</option></select></div><div><label for="severity">Severity</label><select id="severity" name="severity"><option value="moderate">Moderate · 50 m buffer</option><option value="high">High · 100 m buffer</option></select></div></div><label for="note">What did you observe?</label><textarea id="note" name="note" rows="4" minlength="5" maxlength="500" placeholder="Describe the conditions and when you observed them." required></textarea><label class="check-label"><input type="checkbox" name="observed" required>I personally observed this incident recently.</label><p class="helper">Saved on this device for local review. Confirmed reports influence comparisons for 6 hours; they are not official advisories.</p><p class="form-error" id="report-error" role="alert"></p><button type="submit" class="button primary full-width">Submit observation</button></form></dialog>
+<dialog id="sources-dialog" aria-labelledby="sources-title"><div class="dialog-header"><div><div class="eyebrow">COVERAGE & LIMITATIONS</div><h2 id="sources-title">Data sources</h2></div><button class="icon-button close-dialog" aria-label="Close sources"><span data-icon="close"></span></button></div><div class="sources-list">
+  <article><h3>Map & facilities <span>OpenStreetMap</span></h3><p>Mapped streets, buildings and hospitals. Listings may be incomplete or outdated; access and availability are not confirmed.</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Attribution & licence</a></article>
+  <article><h3>Weather <span>Open-Meteo</span></h3><p>Gridded model estimates and hourly forecasts. Route comparisons use five sampled positions, which may share a model grid point. Weather does not establish flood depth or road safety.</p><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Weather documentation</a></article>
+  <article><h3>Driving routes <span>OSRM</span></h3><p>Road-network routes and estimated travel times. No live traffic or official closure feed. Alternatives are compared against forecast precipitation and locally reviewed reports.</p><a href="https://project-osrm.org/" target="_blank" rel="noopener">Routing engine</a></article>
+  <article><h3>Rain radar <span>RainViewer</span></h3><p>Latest available frame. Coverage varies; blank areas may indicate no rain or no coverage. This is not a flood-extent layer.</p><a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Radar source</a></article>
+  <article><h3>Flood assessment <span class="unavailable">Not connected</span></h3><p>No measured water depth, drainage model, official disaster feed or validated street-level flood prediction. No route is certified flood-safe.</p></article>
+  <article><h3>Local observations</h3><p>Reports are submitted and reviewed on this computer. No reports are prefilled. Local review is not verification by a public authority.</p></article>
+  <article><h3>Connectivity & privacy</h3><p>Internet is required. Selected locations are sent to weather, routing and place providers. Device location is requested only when you choose Use my location. Public services have usage limits and no availability guarantee.</p></article>
+</div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<div id="tour-highlight" aria-hidden="true" hidden></div>
+<section id="tour-panel" class="tour-panel" role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-description" hidden>
+  <div class="tour-top"><span id="tour-counter">STEP 01 / 05</span><button id="tour-close" class="icon-button" aria-label="Close walkthrough"><span data-icon="close"></span></button></div>
+  <div class="tour-progress" aria-hidden="true"><span id="tour-progress-fill"></span></div>
+  <div id="tour-step-icon" class="tour-step-icon"></div><h2 id="tour-title"></h2><p id="tour-description"></p><p id="tour-note" class="tour-note"></p>
+  <button id="tour-action" class="button tour-action"></button><div class="tour-footer"><button id="tour-back" class="button subtle small">Back</button><div id="tour-dots" class="tour-dots" aria-hidden="true"></div><button id="tour-next" class="button primary small">Next step</button></div>
+</section>
+</body>
+</html>

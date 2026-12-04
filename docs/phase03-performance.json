@@ -1,0 +1,53 @@
+{
+  "measurement": "Local gateway HTTP plus JSON parsing; 3 requests per horizon on this machine. Not cold start, browser rendering, production load or another operating system.",
+  "runs": [
+    {
+      "horizonMinutes": 0,
+      "samplesMs": [
+        48.55,
+        72.94,
+        44.28
+      ],
+      "medianMs": 48.55,
+      "recommendedDistanceM": 1746,
+      "avoidedOnReference": 0,
+      "routeOptions": 2
+    },
+    {
+      "horizonMinutes": 30,
+      "samplesMs": [
+        43.87,
+        44.24,
+        43.65
+      ],
+      "medianMs": 43.87,
+      "recommendedDistanceM": 1920.4,
+      "avoidedOnReference": 0,
+      "routeOptions": 2
+    },
+    {
+      "horizonMinutes": 60,
+      "samplesMs": [
+        44.69,
+        45.27,
+        45.4
+      ],
+      "medianMs": 45.27,
+      "recommendedDistanceM": 1920.4,
+      "avoidedOnReference": 0,
+      "routeOptions": 2
+    },
+    {
+      "horizonMinutes": 90,
+      "samplesMs": [
+        39.39,
+        55.14,
+        38.98
+      ],
+      "medianMs": 39.39,
+      "recommendedDistanceM": 2170.7,
+      "avoidedOnReference": 3,
+      "routeOptions": 2
+    }
+  ]
+}

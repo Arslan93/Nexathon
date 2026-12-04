@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "horizons": [
+    {
+      "horizon": 0,
+      "distanceM": 1746,
+      "avoided": 0
+    },
+    {
+      "horizon": 30,
+      "distanceM": 1920.4,
+      "avoided": 0
+    },
+    {
+      "horizon": 60,
+      "distanceM": 1920.4,
+      "avoided": 0
+    },
+    {
+      "horizon": 90,
+      "distanceM": 2170.7,
+      "avoided": 3
+    }
+  ],
+  "closureRerouteAndRestore": true,
+  "staleRevision409": true,
+  "liveModeNoSyntheticRoute": true,
+  "freshReportStorage": true,
+  "frontendAssetsChecked": 4,
+  "note": "Fresh Phase 03 ZIP extraction, packaged supervisor and isolated local ports/storage. Reused installed project Python dependencies via JAL_PYTHON; not a fresh-machine or second-OS installation test."
+}
