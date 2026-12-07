@@ -33,7 +33,8 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost'), q = url.searchParams;
     if (url.pathname.startsWith('/api/')) {
-      if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return json(res, 403, { error: 'Use the local app to make changes.' });
+      const expectedOrigin = process.env.PUBLIC_ORIGIN || `http://${req.headers.host}`;
+      if (req.headers.origin && req.headers.origin !== expectedOrigin) return json(res, 403, { error: 'Use the JalRakshak app to make changes.' });
       const riskRead = req.method === 'GET' && (['/api/risk/health', '/api/risk/config'].includes(url.pathname) || /^\/api\/segments(?:\/[a-zA-Z0-9-]+)?$/.test(url.pathname));
       const riskWrite = (req.method === 'POST' && url.pathname === '/api/risk/routes') || (req.method === 'PATCH' && /^\/api\/risk\/segments\/[a-zA-Z0-9-]+\/status$/.test(url.pathname));
       if (riskRead || riskWrite) {
@@ -128,5 +129,5 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': url.pathname.startsWith('/vendor') ? 'public, max-age=86400' : 'no-cache', 'X-Content-Type-Options': 'nosniff' }); res.end(req.method === 'HEAD' ? undefined : data);
   } catch (e) { console.error(e.message); json(res, e.status || 500, { error: e.status ? e.message : 'The local server could not complete this request.' }); }
 });
-server.listen(Number(process.env.PORT || 3000), '127.0.0.1', () => console.log(`\nJalRakshak local workspace\nhttp://localhost:${server.address().port}\nRisk scenarios use bundled data; live providers require internet. Reports stay in .local/live-state.json\n`));
+server.listen(Number(process.env.PORT || 3000), process.env.WEB_HOST || '127.0.0.1', () => console.log(`\nJalRakshak local workspace\nhttp://localhost:${server.address().port}\nRisk scenarios use bundled data; live providers require internet. Reports stay in .local/live-state.json\n`));
 server.on('error', e => { console.error(e.message); process.exitCode = 1; });

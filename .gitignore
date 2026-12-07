@@ -6,6 +6,8 @@ frontend/dist/
 frontend/node_modules/
 *.log
 .venv/
+.env.ec2
+deploy/Caddyfile.runtime
 __pycache__/
 .pytest_cache/
 backend/data/indore-osm-source.xml

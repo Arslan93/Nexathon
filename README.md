@@ -1,5 +1,19 @@
 # JalRakshak — Phase 03
 
+## EC2 deployment
+
+The `deploy/` folder runs this project on an **Ubuntu 24.04 ARM64 t4g.small** with Docker Compose. Caddy serves HTTPS and requires a password before either the map or its editable demo controls can be used. Only ports 80 and 443 need to be public; the Node and FastAPI services stay inside Docker. Use a DNS name pointed at the instance's Elastic IP. For a temporary presentation name, `jalrakshak.<IP-with-hyphens>.sslip.io` resolves to that IP.
+
+On the instance, after cloning the repository to `/opt/jalrakshak`:
+
+```sh
+sudo SITE_HOST=jalrakshak.1-2-3-4.sslip.io bash /opt/jalrakshak/deploy/ec2-install.sh
+```
+
+Replace the example hostname with the actual DNS name. The script installs Ubuntu's Docker and Compose packages, creates swap space for the image build, generates a password, builds the ARM64 app image and starts Caddy. Read the password with `sudo cat /root/jalrakshak-access.txt`; the username is `judge`. The password is never checked into Git. To deploy a later commit, run `sudo git -C /opt/jalrakshak pull --ff-only`, then rerun the install script with the same `SITE_HOST`. It keeps the password and the Docker volume holding SQLite data and reports.
+
+Set the EC2 root EBS volume to at least 30 GiB. Keep an Elastic IP associated so the DNS name and TLS certificate remain valid after a restart. Use an SSM instance profile for terminal access; SSH does not need an inbound rule. Back up the `jal_data` Docker volume before replacing the instance. Cloud services, EBS storage and the public IPv4 address all incur charges. This deployment remains an educational scenario: the two road-risk pilots use simulated flood inputs, even though the roads and separate live weather map use real sources.
+
 The application uses the project owner's supplied JalRakshak Flood Intelligence System logo in the header and app icon.
 
 A responsive road-risk map with a working FastAPI backend, SQLite snapshot cache and **Now / +30 / +60 / +90 minute** controls. Click an actual OpenStreetMap road to inspect its backend-computed score, contributing factors and forecast trend.

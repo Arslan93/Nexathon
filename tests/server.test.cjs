@@ -22,7 +22,7 @@ test('real-data API: report persistence, route conflicts, provider errors and st
   });
   await new Promise(resolve => provider.listen(0, '127.0.0.1', resolve));
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jalrakshak-test-'));
-  const child = spawn(process.execPath, ['server.cjs'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT: '0', JAL_DATA_DIR: dataDir, OSRM_URL: `http://127.0.0.1:${provider.address().port}`, WEATHER_URL: `http://127.0.0.1:${provider.address().port}/forecast` } });
+  const child = spawn(process.execPath, ['server.cjs'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT: '0', PUBLIC_ORIGIN: 'https://jalrakshak.example', JAL_DATA_DIR: dataDir, OSRM_URL: `http://127.0.0.1:${provider.address().port}`, WEATHER_URL: `http://127.0.0.1:${provider.address().port}/forecast` } });
   t.after(async () => { child.kill(); provider.closeAllConnections(); await new Promise(resolve => provider.close(resolve)); fs.rmSync(dataDir, { recursive: true, force: true }); });
   const url = await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error('Server did not start')), 5000);
@@ -32,6 +32,7 @@ test('real-data API: report persistence, route conflicts, provider errors and st
   });
   const call = (endpoint, method = 'GET', body) => fetch(url + endpoint, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   assert.equal((await (await call('/api/health')).json()).mode, 'real-data');
+  assert.equal((await fetch(url + '/api/health', { headers: { Origin: 'https://jalrakshak.example' } })).status, 200);
   assert.deepEqual(await (await call('/api/state')).json(), { reports: [] });
   for (const file of ['/server.cjs', '/.local/live-state.json', '/app.js', '/engine.js']) assert.equal((await call(file)).status, 404);
   assert.equal((await call('/vendor/leaflet.js')).status, 200);

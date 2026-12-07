@@ -1,0 +1,15 @@
+.git
+.local
+.venv
+.pytest_cache
+**/__pycache__
+node_modules
+frontend/node_modules
+frontend/dist
+output
+tmp
+*.log
+.env*
+deploy/Caddyfile.runtime
+backend/data/indore-osm-source.xml
+backend/data/nepal/nepal-osm-source.xml
