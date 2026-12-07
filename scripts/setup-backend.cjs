@@ -14,7 +14,7 @@ function run(command, args) {
 if (!existsSync(python)) {
   const command = process.env.JAL_PYTHON || (windows ? 'py' : 'python3');
   const prefix = windows && !process.env.JAL_PYTHON ? ['-3'] : [];
-  run(command, [...prefix, '-c', 'import sys; assert sys.version_info >= (3,11), "Install Python 3.11 or newer."']);
+  run(command, [...prefix, '-c', 'import sys; assert sys.version_info >= (3,12), "Install Python 3.12 or newer."']);
   run(command, [...prefix, '-m', 'venv', '.venv']);
 }
 run(python, ['-m', 'ensurepip', '--upgrade']);

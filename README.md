@@ -22,7 +22,7 @@ A responsive road-risk map with a working FastAPI backend, SQLite snapshot cache
 
 ## After cloning on another computer
 
-Install **Node.js 20+** and **Python 3.11+**, then run these commands in Terminal, PowerShell or Command Prompt:
+Install **Node.js 20+** and **Python 3.12+**, then run these commands in Terminal, PowerShell or Command Prompt:
 
 ```sh
 git clone https://github.com/Arslan93/Nexathon.git
@@ -40,7 +40,7 @@ If `git clone` asks you to sign in, use an account with access to the repository
 
 ## Run the ZIP instead
 
-Install **Node.js 20+** and **Python 3.11+**. Extract the entire `output/JalRakshak_Phase03.zip`, then open a terminal in the extracted folder:
+Install **Node.js 20+** and **Python 3.12+**. Extract the entire `output/JalRakshak_Phase03.zip`, then open a terminal in the extracted folder:
 
 ```sh
 npm run setup

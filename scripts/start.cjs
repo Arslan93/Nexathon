@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const python = process.env.JAL_PYTHON || path.join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 if (!existsSync(python)) {
-  console.error('Phase 03 needs Python 3.11+ and the local backend environment. Run npm run setup once (and after upgrades), then npm start.');
+  console.error('Phase 03 needs Python 3.12+ and the local backend environment. Run npm run setup once (and after upgrades), then npm start.');
   process.exit(1);
 }
 const riskPort = process.env.RISK_PORT || '8000';
