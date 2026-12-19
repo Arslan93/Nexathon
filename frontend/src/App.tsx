@@ -164,6 +164,12 @@ export function App() {
     [refresh, setRefresh] = useState(0);
   const [health, setHealth] = useState<Health | null>(null),
     [healthError, setHealthError] = useState(""),
+    [authUser, setAuthUser] = useState<{
+      name: string;
+      email: string;
+      role: string;
+      permissions: string[];
+    } | null>(null), // TEMPORARY AUTH - replace with real provider
     [reports, setReports] = useState<Observation[]>([]),
     [reportsError, setReportsError] = useState(""),
     [reportsLoaded, setReportsLoaded] = useState(false),
@@ -411,6 +417,27 @@ export function App() {
     const timer = setInterval(refreshStatus, 60000);
     return () => clearInterval(timer);
   }, [refreshStatus]);
+  // TEMPORARY AUTH - replace with real provider
+  useEffect(() => {
+    api<{
+      user: {
+        name: string;
+        email: string;
+        role: string;
+        permissions: string[];
+      } | null;
+    }>("/auth/me")
+      .then((d) => setAuthUser(d.user || null))
+      .catch(() => setAuthUser(null));
+  }, []);
+  const can = (perm: string) =>
+    !authUser ? true : authUser.permissions.includes(perm);
+  const logout = async () => {
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } catch {}
+    location.assign(API_BASE ? `${API_BASE}/login` : "/login");
+  };
   useEffect(() => {
     const controller = new AbortController();
     setWeather(null);
@@ -841,7 +868,9 @@ export function App() {
                 <Button icon="pin" onClick={() => map.current?.go(r, 17)}>
                   Locate
                 </Button>
-                {authority && r.status === "pending" && (
+                {authority &&
+                  can("observation:review") &&
+                  r.status === "pending" && (
                   <>
                     <Button
                       disabled={reviewBusy === r.id}
@@ -857,7 +886,9 @@ export function App() {
                     </Button>
                   </>
                 )}
-                {authority && r.status === "verified" && (
+                {authority &&
+                  can("observation:review") &&
+                  r.status === "verified" && (
                   <Button onClick={() => review(r.id, "resolved")}>
                     Resolve
                   </Button>
@@ -914,6 +945,8 @@ export function App() {
         config={routingConfig}
         closureBusy={closureBusy}
         closureError={closureError}
+        canCreateClosure={can("closure:create")}
+        canRemoveClosure={can("closure:remove")}
         onPick={chooseOnMap}
         onSwap={() => {
           setRiskStart(riskEnd);
@@ -1224,20 +1257,24 @@ export function App() {
             <Icon name="shield" size={17} />
             <span>Authority workspace</span>
           </button>
-          <button aria-label="Demo controls" onClick={() => setModal("demo")}>
-            <Icon name="play" size={17} />
-            <span>Demo controls</span>
-          </button>
+          {can("demo:control") && (
+            <button aria-label="Demo controls" onClick={() => setModal("demo")}>
+              <Icon name="play" size={17} />
+              <span>Demo controls</span>
+            </button>
+          )}
         </nav>
         <div className="header-controls">
           <span className="mode-label">
             {riskMode ? "DEMO DATA · SCENARIO" : "LIVE SOURCES"}
           </span>
-          <IconButton
-            icon="activity"
-            label="System status and data coverage"
-            onClick={() => setModal("status")}
-          />
+          {can("status:view") && (
+            <IconButton
+              icon="activity"
+              label="System status and data coverage"
+              onClick={() => setModal("status")}
+            />
+          )}
           <label className="theme-control">
             <Icon name={theme === "light" ? "sun" : "moon"} size={18} />
             <span className="sr-only">Appearance</span>
@@ -1251,6 +1288,39 @@ export function App() {
               <option value="system">System</option>
             </select>
           </label>
+          {/* TEMPORARY AUTH - replace with real provider */}
+          {authUser ? (
+            <div className="temp-auth-bar">
+              {can("user:manage") && (
+                <a
+                  className="temp-auth-logout temp-auth-login"
+                  href={API_BASE ? `${API_BASE}/admin/users` : "/admin/users"}
+                >
+                  Users
+                </a>
+              )}
+              <span
+                className="temp-auth-user"
+                title={`${authUser.email} (${authUser.role})`}
+              >
+                {authUser.name} · {authUser.role}
+              </span>
+              <button
+                type="button"
+                className="temp-auth-logout"
+                onClick={logout}
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <a
+              className="temp-auth-logout temp-auth-login"
+              href={API_BASE ? `${API_BASE}/login` : "/login"}
+            >
+              Sign in
+            </a>
+          )}
         </div>
       </header>
       <main className="workspace" id="workspace-actions" tabIndex={-1}>
@@ -1769,7 +1839,17 @@ export function App() {
               observed this incident and agree to save this report locally.
             </label>
             {reportError && <Notice role="alert">{reportError}</Notice>}
-            <Button variant="primary" type="submit" disabled={reportBusy}>
+            {!can("observation:create") && (
+              <Notice role="alert">
+                Your role ({authUser?.role}) cannot submit observations.
+                Requires reporter role or higher.
+              </Notice>
+            )}
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={reportBusy || !can("observation:create")}
+            >
               {reportBusy ? "Saving…" : "Submit observation"}
             </Button>
           </form>

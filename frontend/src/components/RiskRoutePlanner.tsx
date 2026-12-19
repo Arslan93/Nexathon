@@ -15,6 +15,8 @@ export function RiskRoutePlanner({
   config,
   closureBusy,
   closureError,
+  canCreateClosure = true,
+  canRemoveClosure = true,
   onPick,
   onSwap,
   onLocate,
@@ -37,6 +39,8 @@ export function RiskRoutePlanner({
   config: RoutingConfig | null;
   closureBusy: boolean;
   closureError: string;
+  canCreateClosure?: boolean;
+  canRemoveClosure?: boolean;
   onPick: (type: "start" | "end") => void;
   onSwap: () => void;
   onLocate: () => void;
@@ -234,7 +238,7 @@ export function RiskRoutePlanner({
                   </button>
                 ))}
               </details>
-              {closureTarget && (
+              {closureTarget && canCreateClosure && (
                 <Button
                   onClick={() => onClosure(closureTarget, "closed")}
                   disabled={closureBusy}
@@ -289,12 +293,14 @@ export function RiskRoutePlanner({
           {closures.map((f) => (
             <div key={f.id}>
               <button onClick={() => onRoad(f.id)}>{f.properties.name}</button>
-              <Button
-                disabled={closureBusy}
-                onClick={() => onClosure(f.id, "unverified")}
-              >
-                Remove closure
-              </Button>
+              {canRemoveClosure && (
+                <Button
+                  disabled={closureBusy}
+                  onClick={() => onClosure(f.id, "unverified")}
+                >
+                  Remove closure
+                </Button>
+              )}
             </div>
           ))}
         </div>

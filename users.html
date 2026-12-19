@@ -1,0 +1,251 @@
+<!doctype html>
+<!-- TEMPORARY AUTH - replace with real provider -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#080F18" />
+  <title>Users &amp; Roles · JalRakshak</title>
+  <link rel="icon" href="/brand/icon.svg" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080F18;
+      --surface: #101C29;
+      --surface-2: #162433;
+      --border: #26394b;
+      --text: #f1f5f9;
+      --muted: #8ea3b8;
+      --teal: #14b8a6;
+      --teal-hover: #2dd4bf;
+      --danger: #f43f5e;
+      --danger-bg: #2f1419;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 24px 16px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); }
+    h1 { margin: 0; font-size: 19px; }
+    .sub { color: var(--muted); font-size: 12.5px; }
+    .actions { display: flex; gap: 8px; }
+    a.btn, button.btn {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    a.btn:hover, button.btn:hover:not(:disabled) { border-color: var(--teal); color: var(--teal-hover); }
+    button.btn.primary { background: var(--teal); border-color: var(--teal); color: #042420; }
+    button.btn.danger:hover:not(:disabled) { border-color: var(--danger); color: #fda4af; background: var(--danger-bg); }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    .msg {
+      display: none;
+      margin-bottom: 14px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .msg.show { display: block; }
+    .msg.err { background: var(--danger-bg); border-color: #8b2e3a; color: #fda4af; }
+    .msg.ok { border-color: rgba(20,184,166,0.5); color: var(--teal-hover); }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface-2); }
+    tr:last-child td { border-bottom: 0; }
+    select {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    .badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .row-actions { display: flex; gap: 6px; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="/brand/icon.svg" alt="" />
+        <div>
+          <h1>Users &amp; Roles</h1>
+          <div class="sub">Admin RBAC panel · TEMPORARY AUTH</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="/">Back to map</a>
+        <a class="btn" href="/logout">Logout</a>
+      </div>
+    </header>
+
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="rows">
+          <tr><td colspan="4" class="sub">Loading users…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // TEMPORARY AUTH - replace with real provider
+    (function () {
+      var rows = document.getElementById('rows');
+      var msg = document.getElementById('msg');
+      var me = null;
+
+      function show(text, kind) {
+        msg.textContent = text || '';
+        msg.className = text ? 'msg show ' + (kind || 'ok') : 'msg';
+      }
+
+      async function load() {
+        var meRes = await fetch('/api/auth/me', { credentials: 'include' });
+        var meData = await meRes.json().catch(function () { return {}; });
+        me = meData.user || null;
+
+        var res = await fetch('/api/admin/users', { credentials: 'include' });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+          rows.innerHTML = '';
+          show(data.error || 'Could not load users.', 'err');
+          return;
+        }
+        var roles = data.roles || ['viewer', 'reporter', 'responder', 'admin'];
+        rows.innerHTML = '';
+        (data.users || []).forEach(function (u) {
+          var tr = document.createElement('tr');
+          var isEnv = Boolean(u.managedByEnv);
+          var isSelf = me && me.id === u.id;
+
+          var tdName = document.createElement('td');
+          tdName.textContent = u.name;
+          if (isEnv) {
+            var b = document.createElement('span');
+            b.className = 'badge';
+            b.textContent = 'env bootstrap';
+            tdName.appendChild(b);
+          }
+          if (isSelf) {
+            var s = document.createElement('span');
+            s.className = 'badge';
+            s.textContent = 'you';
+            tdName.appendChild(s);
+          }
+
+          var tdEmail = document.createElement('td');
+          tdEmail.textContent = u.email;
+
+          var tdRole = document.createElement('td');
+          var sel = document.createElement('select');
+          sel.disabled = isEnv;
+          roles.forEach(function (r) {
+            var opt = document.createElement('option');
+            opt.value = r;
+            opt.textContent = r;
+            if (r === u.role) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          tdRole.appendChild(sel);
+
+          var tdAct = document.createElement('td');
+          var act = document.createElement('div');
+          act.className = 'row-actions';
+          var save = document.createElement('button');
+          save.className = 'btn primary';
+          save.textContent = 'Save';
+          save.disabled = isEnv;
+          save.addEventListener('click', async function () {
+            show('');
+            var r = await fetch('/api/admin/users/' + encodeURIComponent(u.id) + '/role', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({ role: sel.value }),
+            });
+            var d = await r.json().catch(function () { return {}; });
+            if (!r.ok) return show(d.error || 'Role update failed.', 'err');
+            show('Updated ' + u.email + ' to ' + d.user.role + '.', 'ok');
+            load();
+          });
+
+          var del = document.createElement('button');
+          del.className = 'btn danger';
+          del.textContent = 'Delete';
+          del.disabled = isEnv || isSelf;
+          del.addEventListener('click', async function () {
+            if (!confirm('Delete ' + u.email + '?')) return;
+            show('');
+            var r = await fetch('/api/admin/users/' + encodeURIComponent(u.id), {
+              method: 'DELETE',
+              credentials: 'include',
+            });
+            var d = await r.json().catch(function () { return {}; });
+            if (!r.ok) return show(d.error || 'Delete failed.', 'err');
+            show('Deleted ' + u.email + '.', 'ok');
+            load();
+          });
+
+          act.appendChild(save);
+          act.appendChild(del);
+          tdAct.appendChild(act);
+
+          tr.appendChild(tdName);
+          tr.appendChild(tdEmail);
+          tr.appendChild(tdRole);
+          tr.appendChild(tdAct);
+          rows.appendChild(tr);
+        });
+      }
+
+      load().catch(function () { show('Network error loading users.', 'err'); });
+    })();
+  </script>
+</body>
+</html>

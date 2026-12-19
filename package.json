@@ -11,7 +11,7 @@
     "test:backend": "node scripts/test-backend.cjs",
     "build": "npm --prefix frontend run build",
     "frontend": "npm --prefix frontend run dev",
-    "test": "node --test tests/geo.test.cjs tests/server.test.cjs tests/route-weather.test.cjs tests/map-ui.test.cjs tests/risk-gateway.test.cjs"
+    "test": "node --test tests/geo.test.cjs tests/server.test.cjs tests/route-weather.test.cjs tests/map-ui.test.cjs tests/risk-gateway.test.cjs tests/auth.test.cjs tests/rbac.test.cjs"
   },
   "engines": {
     "node": ">=20"

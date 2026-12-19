@@ -2174,3 +2174,47 @@ dialog::backdrop {
     min-height: 44px;
   }
 }
+/* TEMPORARY AUTH - replace with real provider */
+.temp-auth-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+}
+.temp-auth-user {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--secondary);
+}
+.temp-auth-logout {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.temp-auth-logout:hover {
+  border-color: var(--action);
+  color: var(--action);
+}
+.temp-auth-login {
+  text-decoration: none;
+  margin-left: 6px;
+}
+@media (max-width: 760px) {
+  .temp-auth-user {
+    display: none;
+  }
+  .temp-auth-bar {
+    margin-left: 2px;
+  }
+  .temp-auth-logout {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+}

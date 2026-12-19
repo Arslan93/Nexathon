@@ -162,6 +162,7 @@ export async function api<T>(
   ];
   const response = await fetch(`${API_BASE}/api${path}`, {
     method: options.method || "GET",
+    credentials: "include", // TEMPORARY AUTH - replace with real provider
     signal: AbortSignal.any(signals),
     headers: options.body ? { "Content-Type": "application/json" } : {},
     body: options.body ? JSON.stringify(options.body) : undefined,

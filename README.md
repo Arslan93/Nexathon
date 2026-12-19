@@ -1,5 +1,17 @@
 # JalRakshak — Phase 03
 
+## Temporary auth (replace with real provider)
+
+`server.cjs` and `auth.cjs` include a switchable **temporary login / sign-up gate** (`login.html`, served at `/login` and `/signup`) marked with `TEMPORARY AUTH - replace with real provider`.
+
+- Off by default in local development and tests (`AUTH_ENABLED` unset or `false`).
+- When `AUTH_ENABLED=true`, all routes except `/login`, `/signup`, `/logout`, `/healthz`, login brand assets, and `/api/auth/*` redirect to `/login` (pages) or return `401` JSON (`/api/*`).
+- Users are stored in `$JAL_DATA_DIR/users.json` (`.local/users.json` locally) with salted `crypto.scrypt` hashes and verified via `crypto.timingSafeEqual`. Sessions use `HttpOnly`, `SameSite=Lax`, `Secure` (HTTPS) HMAC-signed cookies with a 24-hour expiry.
+- Environment variables (see `.env.example`; never commit real secrets):
+  - `AUTH_ENABLED` (`true` to enable gate; `false` or unset to disable)
+  - `SESSION_SECRET` (random hex secret for HMAC cookie signing)
+  - `TEMP_LOGIN_EMAIL` & `TEMP_LOGIN_PASSWORD` (optional bootstrap account that survives ephemeral container restarts)
+
 ## EC2 deployment
 
 The `deploy/` folder runs this project on an **Ubuntu 24.04 ARM64 t4g.small** with Docker Compose. Caddy serves HTTPS and requires a password before either the map or its editable demo controls can be used. Only ports 80 and 443 need to be public; the Node and FastAPI services stay inside Docker. Use a DNS name pointed at the instance's Elastic IP. For a temporary presentation name, `jalrakshak.<IP-with-hyphens>.sslip.io` resolves to that IP.
