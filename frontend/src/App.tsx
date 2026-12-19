@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   api,
+  API_BASE,
   amount,
   CITIES,
   coords,
@@ -1875,7 +1876,10 @@ export function App() {
             >
               Retry connections
             </Button>
-            <a className="button secondary" href="/classic">
+            <a
+              className="button secondary"
+              href={API_BASE ? `${API_BASE}/classic` : "/classic"}
+            >
               Previous interface
             </a>
           </div>

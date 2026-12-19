@@ -7,7 +7,8 @@ if (!existsSync(python)) {
   console.error('Phase 03 needs Python 3.12+ and the local backend environment. Run npm run setup once (and after upgrades), then npm start.');
   process.exit(1);
 }
-const riskPort = process.env.RISK_PORT || '8000';
+const webPort = String(process.env.PORT || '3000');
+const riskPort = process.env.RISK_PORT || (webPort === '8000' ? '8001' : '8000');
 const env = { ...process.env, RISK_API_URL: process.env.RISK_API_URL || `http://127.0.0.1:${riskPort}` };
 const children = [
   spawn(python, ['-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', riskPort], { cwd: root, env, stdio: 'inherit' }),

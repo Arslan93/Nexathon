@@ -148,6 +148,10 @@ export function rankRoutes(routes: Route[], evidence?: Evidence) {
       a.duration - b.duration,
   );
 }
+export const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(
+  /\/+$/,
+  "",
+);
 export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown; signal?: AbortSignal } = {},
@@ -156,13 +160,13 @@ export async function api<T>(
     AbortSignal.timeout(25000),
     ...(options.signal ? [options.signal] : []),
   ];
-  const response = await fetch("/api" + path, {
+  const response = await fetch(`${API_BASE}/api${path}`, {
     method: options.method || "GET",
     signal: AbortSignal.any(signals),
     headers: options.body ? { "Content-Type": "application/json" } : {},
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
   if (!response.ok)
     throw new Error(
       data.error || "The server could not complete this request.",

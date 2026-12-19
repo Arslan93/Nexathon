@@ -28,13 +28,34 @@ function fail(message, status = 400) { throw Object.assign(new Error(message), {
 function point(params) { const p = { lat: Number(params.get('lat')), lng: Number(params.get('lng')) }; if (!params.has('lat') || !params.has('lng') || !validPoint(p)) fail('Choose a valid map location.'); return p; }
 async function body(req) { let text = ''; for await (const c of req) { text += c; if (Buffer.byteLength(text) > 16000) fail('Request is too large.', 413); } try { return JSON.parse(text || '{}'); } catch { fail('Invalid JSON.'); } }
 const sources = { weather: 'https://open-meteo.com/en/docs', routes: 'https://project-osrm.org/', search: 'https://photon.komoot.io/', places: 'https://www.openstreetmap.org/copyright', radar: 'https://www.rainviewer.com/' };
+function normalizeOrigin(value) { return String(value || '').trim().replace(/\/+$/, ''); }
+function getAllowedOrigins(req) {
+  const configured = (process.env.PUBLIC_ORIGIN || '').split(',').map(normalizeOrigin).filter(Boolean);
+  const protoHeader = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const sameOrigin = req.headers.host ? `${protoHeader === 'https' ? 'https' : 'http'}://${req.headers.host}` : '';
+  if (configured.length) return new Set(sameOrigin ? [...configured, sameOrigin] : configured);
+  return new Set(sameOrigin ? [sameOrigin] : []);
+}
 let searchAfter = 0;
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost'), q = url.searchParams;
     if (url.pathname.startsWith('/api/')) {
-      const expectedOrigin = process.env.PUBLIC_ORIGIN || `http://${req.headers.host}`;
-      if (req.headers.origin && req.headers.origin !== expectedOrigin) return json(res, 403, { error: 'Use the JalRakshak app to make changes.' });
+      const origin = normalizeOrigin(req.headers.origin);
+      const allowedOrigins = getAllowedOrigins(req);
+      if (origin && !allowedOrigins.has(origin)) return json(res, 403, { error: 'Use the JalRakshak app to make changes.' });
+      if (origin) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+      }
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, {
+          'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Access-Control-Max-Age': '86400',
+        });
+        return res.end();
+      }
       const riskRead = req.method === 'GET' && (['/api/risk/health', '/api/risk/config'].includes(url.pathname) || /^\/api\/segments(?:\/[a-zA-Z0-9-]+)?$/.test(url.pathname));
       const riskWrite = (req.method === 'POST' && url.pathname === '/api/risk/routes') || (req.method === 'PATCH' && /^\/api\/risk\/segments\/[a-zA-Z0-9-]+\/status$/.test(url.pathname));
       if (riskRead || riskWrite) {

@@ -14,10 +14,12 @@ def create_app(database: Path | None = None, data_dir: Path | None = None):
     @asynccontextmanager
     async def lifespan(app):
         base = data_dir or ROOT / "backend/data"
-        app.state.store = Store(base, database or Path(os.environ.get("JAL_RISK_DB", str(ROOT / ".local/risk.sqlite3"))))
+        data_root = Path(os.environ.get("JAL_DATA_DIR", str(ROOT / ".local")))
+        indore_db = database or Path(os.environ.get("JAL_RISK_DB", str(data_root / "risk.sqlite3")))
+        app.state.store = Store(base, indore_db)
         app.state.stores = {"indore": app.state.store}
         if data_dir is None and (base / "nepal/roads.geojson").is_file():
-            nepal_database = (database.parent if database else ROOT / ".local") / "risk-nepal.sqlite3"
+            nepal_database = indore_db.parent / "risk-nepal.sqlite3"
             app.state.stores["nepal"] = Store(base / "nepal", nepal_database)
         yield
 

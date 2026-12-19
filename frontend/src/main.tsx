@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css";
 import "./styles/tokens.css";
 import "./styles/workspace.css";
 import { App } from "./App";
+import { API_BASE } from "./lib/api";
 class ErrorBoundary extends React.Component<
   React.PropsWithChildren,
   { failed: boolean }
@@ -21,7 +22,9 @@ class ErrorBoundary extends React.Component<
         <h1>The workspace could not open.</h1>
         <p>Your saved local observations have not been changed.</p>
         <button onClick={() => location.reload()}>Reload workspace</button>
-        <a href="/classic">Open the previous interface</a>
+        <a href={API_BASE ? `${API_BASE}/classic` : "/classic"}>
+          Open the previous interface
+        </a>
       </main>
     ) : (
       this.props.children
